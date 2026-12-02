@@ -4,8 +4,8 @@
 |---|---|
 | Estado | borrador |
 | Fase | 1 (adelantada desde la fase 2: el Nacional la necesita) |
-| Depende de | 004, 005, 006 |
-| Última actualización | 2026-11-25 |
+| Depende de | 004, 005, 006, 007 |
+| Última actualización | 2026-12-02 |
 
 ## 1. Objetivo
 Llevar el torneo desde el break hasta la final: generar el cuadro de eliminatorias a partir de los equipos clasificados, hacer avanzar a los ganadores ronda a ronda y publicarlo.
@@ -63,3 +63,4 @@ Miembro del equipo de tab; público (cuadro publicado).
 
 ## Historial
 - 2026-11-25 — creación (adelantada de la fase 2, antigua 103).
+- 2026-12-02 — dependencias: se añade la 007, porque el cuadro se publica en la web pública (RF-008-09, AC-008-06).

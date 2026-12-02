@@ -62,7 +62,7 @@ Un único proyecto Django sirve tres superficies: la **herramienta de tab** (aut
 ## 3. Estructura del código (prevista)
 
 ```
-ada-tabulacion/
+tabes/
 ├── config/                 # settings/{base,dev,prod}.py, urls.py, wsgi.py, celery.py
 ├── apps/
 │   ├── core/               # Organization, Person, User, AuditLog, utilidades comunes
@@ -165,5 +165,5 @@ Plan B en directo: draw imprimible desde el navegador (CSS de impresión) y expo
 | 006 | VPS pequeño + Docker Compose todo el año, con refuerzo puntual para el Nacional | VPS grande todo el año (se paga el pico 362 días sin uso); PaaS (Render, Railway): más caro a igualdad de recursos y con dependencia del proveedor. |
 | 007 | Expo / React Native para la app | Flutter (otro lenguaje); nativo doble (coste ×2); PWA (más barata, pero no está en las tiendas y las notificaciones en iOS exigen instalarla en la pantalla de inicio). |
 | 008 | Diseño propio, sin partir de un fork de Tabbycat | Hacer fork de Tabbycat: su modelo es por torneo (sin identidad global ni marca blanca). Como TabES también es AGPL, se puede reutilizar código puntual de Tabbycat con atribución. |
-| 010 | Código abierto: AGPL-3.0-or-later en la web, MIT en la app | Privativo (no serviría de portfolio público y complica la continuidad para ADA); MIT en todo (permitiría a terceros cerrarlo y ofrecerlo como servicio); GPL en la app (problemas con los términos de App Store). |
 | 009 | Marca blanca por organización, resuelta por dominio, con tema en variables CSS | Una instalación o un fork por cliente (multiplica el mantenimiento); marca fija de ADA (impediría ofrecer TabES a otras asociaciones). |
+| 010 | Código abierto: AGPL-3.0-or-later en la web, MIT en la app | Privativo (no serviría de portfolio público y complica la continuidad para ADA); MIT en todo (permitiría a terceros cerrarlo y ofrecerlo como servicio); GPL en la app (problemas con los términos de App Store). |

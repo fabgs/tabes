@@ -59,8 +59,8 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - **AC-000-07** — Dado un torneo archivado, cuando intento editar cualquier dato, entonces la acción no está disponible.
 - **AC-000-08** — Dado el entorno de producción, cuando se restaura la última copia en un servidor nuevo siguiendo `deploy/restore.md`, entonces la aplicación funciona con los datos en menos de 1 hora.
 - **AC-000-09** — Dadas dos organizaciones con logos y colores distintos, cuando abro la web pública de cada una por su dominio, entonces cada una muestra solo su nombre, logo y colores.
-- **AC-000-11** — Dada cualquier página pública o de tab, cuando miro el pie, entonces aparece "Funciona con TabES" con enlace al repositorio del código fuente y a la licencia AGPL.
 - **AC-000-10** — Dada una búsqueda de "ADA" y "Alicante" en el código fuente y las plantillas (excluyendo datos de demo, fixtures y documentación), entonces no aparece ninguna coincidencia.
+- **AC-000-11** — Dada cualquier página pública o de tab, cuando miro el pie, entonces aparece "Funciona con TabES" con enlace al repositorio del código fuente y a la licencia AGPL.
 - **AC-000-12** — Dadas todas las páginas de esta spec (inicio de sesión, restablecer contraseña, lista y creación de torneos, reglas, rondas y auditoría), cuando pasa la comprobación automática de accesibilidad, entonces no hay ningún incumplimiento de WCAG 2.2 A ni AA.
 - **AC-000-13** — Usando solo el teclado, puedo iniciar sesión, crear un torneo con la plantilla "Académico" y cambiar la duración de un turno, viendo en todo momento dónde está el foco.
 - **AC-000-14** — Dada una organización con color principal amarillo claro (`#FFE14D`), cuando guardo sus colores, entonces los botones de ese color llevan texto negro, los enlaces usan un tono con contraste de al menos 4,5:1 sobre el fondo y se muestra un aviso que explica el ajuste.

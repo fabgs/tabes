@@ -4,8 +4,8 @@
 |---|---|
 | Estado | borrador |
 | Fase | 1 |
-| Depende de | 000, 003 |
-| Última actualización | 2026-11-26 |
+| Depende de | 000, 003, 004 |
+| Última actualización | 2026-12-02 |
 
 ## 1. Objetivo
 Que el equipo de tab introduzca el resultado de cada debate (ganador o posiciones y puntos de orador) a partir de las boletas en papel, con validaciones que impidan resultados imposibles, un paso de confirmación y la posibilidad de corregir sin perder la versión anterior.
@@ -77,3 +77,4 @@ Miembro del equipo de tab. (En fase 2, el juez desde su móvil con el mismo form
 ## Historial
 - 2026-11-25 — creación.
 - 2026-11-26 — accesibilidad: AC-005-10 y requisito de errores accesibles.
+- 2026-12-02 — dependencias: se añade la 004, porque el voto individual (RF-005-09, AC-005-07) necesita el panel asignado.
