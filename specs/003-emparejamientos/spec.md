@@ -5,7 +5,7 @@
 | Estado | borrador |
 | Fase | 1 |
 | Depende de | 001, 002 |
-| Última actualización | 2026-11-25 |
+| Última actualización | 2026-12-02 |
 
 ## 1. Objetivo
 Generar automáticamente el draw de cada ronda preliminar por sistema suizo (equipos con puntos similares se enfrentan), evitando revanchas y choques de la misma institución, equilibrando las posiciones, y permitir que el tab lo revise y corrija antes de confirmarlo.
@@ -48,6 +48,8 @@ Miembro del equipo de tab.
 
 ## 5. Reglas de negocio y validaciones
 - Puntos de equipo: los de `points_by_rank` del formato (Académico 1/0, BP 3/2/1/0) más, en su caso, los del bye.
+- Desde la ronda 2, los puntos acumulados de cada equipo salen de las boletas confirmadas (spec 005) y el orden dentro de cada bracket, de la clasificación (spec 006). El cálculo del draw los recibe ya calculados: se construye y se prueba con resultados simulados sin esperar a esas specs, pero generar la ronda 2 de un torneo real necesita que estén implementadas. La ronda 1 no las necesita.
+- Un bye no es un debate: se registra aparte, con sus puntos. El equipo no tiene rival, posición ni puntos de orador en esa ronda.
 - Los equipos comodín (swing) se emparejan pero no clasifican ni cuentan para el draw strength de sus rivales.
 - Prioridad de criterios en 2 equipos: (1) cada equipo una vez; (2) sin revanchas; (3) respetar brackets / mínimos pull-ups; (4) sin misma institución; (5) equilibrio de posiciones.
 - Ninguna restricción blanda impide generar un draw: si no se puede cumplir, se genera igualmente y se avisa.
@@ -83,8 +85,9 @@ Miembro del equipo de tab.
 ## 10. Preguntas abiertas
 - [ ] ¿Método preferido dentro del bracket en Académico (`slide` o `fold`)? — ADA
 - [ ] ¿Regla de pull-up que usa ADA? — ADA
-- [ ] ¿Swing o bye cuando sale número impar? ¿Cuántos puntos da un bye? — ADA
+- [ ] ¿Swing o bye cuando sale número impar? ¿Cuántos puntos da un bye? Si hay bye, ¿cuenta como victoria en los desempates? — ADA
 - [ ] ¿Hay sembrado (cabezas de serie) en la ronda 1? — ADA
 
 ## Historial
 - 2026-11-25 — creación.
+- 2026-12-02 — se aclara de dónde salen los puntos y el orden desde la ronda 2 (specs 005 y 006) y que un bye no es un debate.

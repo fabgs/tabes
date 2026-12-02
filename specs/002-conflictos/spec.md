@@ -5,7 +5,7 @@
 | Estado | borrador |
 | Fase | 1 |
 | Depende de | 001 |
-| Última actualización | 2026-11-25 |
+| Última actualización | 2026-12-02 |
 
 ## 1. Objetivo
 Registrar qué jueces no pueden evaluar a qué equipos o instituciones (o juzgar junto a qué otros jueces), para que la asignación automática los respete y la manual los señale.
@@ -23,7 +23,7 @@ Miembro del equipo de tab.
 - **RF-002-01** — El sistema deberá permitir registrar conflictos juez–equipo, juez–institución y juez–juez, con una nota opcional.
 - **RF-002-02** — Si el torneo tiene activada la opción "conflicto con la propia institución", el sistema deberá considerar en conflicto a cada juez con su institución sin que nadie lo registre a mano.
 - **RF-002-03** — Un conflicto juez–institución deberá aplicarse a todos los equipos de esa institución, incluidos los que se añadan después.
-- **RF-002-04** — El sistema deberá permitir importar conflictos desde CSV/Excel con la misma vista previa y validación de la spec 001.
+- **RF-002-04** — El sistema deberá ofrecer una plantilla descargable (CSV y Excel) de conflictos y permitir importarlos con la misma vista previa y validación de la spec 001.
 - **RF-002-05** — El sistema deberá mostrar, para cada juez, sus conflictos (directos y derivados) y, para cada equipo, los jueces en conflicto con él.
 - **RF-002-06** — El sistema deberá ofrecer una consulta "¿puede el juez X juzgar el debate Y?" que devuelva sí/no y los motivos; la usarán la asignación (spec 004) y el tablero manual.
 - **RF-002-07** — El sistema deberá permitir registrar conflictos entre un equipo y una institución (por ejemplo, un equipo mixto con miembros de otra institución) para que el emparejamiento lo trate como "misma institución".
@@ -58,3 +58,4 @@ Miembro del equipo de tab.
 
 ## Historial
 - 2026-11-25 — creación.
+- 2026-12-02 — la plantilla descargable de conflictos pasa aquí desde la spec 001 (RF-002-04).

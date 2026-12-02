@@ -50,7 +50,7 @@ La spec 003 (emparejamientos) depende, sin decirlo, de las specs 005 y 006: desd
 - el **motor** de draw recibe puntos y clasificación ya calculados (no depende de nadie) → oleada 1;
 - el **servicio** de draw, que lee esos puntos de la base de datos, va después de boletas y clasificaciones → oleada 3.
 
-Por eso en el reparto las boletas (005) y las clasificaciones (006) van antes que el servicio de draw (003). Queda pendiente decir esto en la spec 003 (ver la lista de decisiones abiertas del informe de revisión).
+Por eso en el reparto las boletas (005) y las clasificaciones (006) van antes que el servicio de draw (003). La spec 003 lo recoge en sus reglas de negocio (§5).
 
 ## 5. Plan de oleadas (propuesta)
 

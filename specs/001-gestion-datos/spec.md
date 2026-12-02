@@ -5,10 +5,10 @@
 | Estado | borrador |
 | Fase | 1 |
 | Depende de | 000 |
-| Última actualización | 2026-11-25 |
+| Última actualización | 2026-12-02 |
 
 ## 1. Objetivo
-Que el equipo de tab pueda dar de alta y mantener instituciones, equipos, oradores, jueces, salas, rondas y mociones de un torneo, tanto a mano como importando ficheros CSV o Excel, y marcar quién está disponible en cada ronda.
+Que el equipo de tab pueda dar de alta y mantener instituciones, equipos, oradores, jueces, salas y mociones de un torneo, tanto a mano como importando ficheros CSV o Excel, y marcar quién está disponible en cada ronda.
 
 ## 2. Actores
 Miembro del equipo de tab.
@@ -21,11 +21,11 @@ Miembro del equipo de tab.
 - Como tab, quiero retirar a un equipo sin perder sus resultados anteriores.
 
 ## 4. Requisitos funcionales
-- **RF-001-01** — El sistema deberá permitir crear, ver, editar, buscar y filtrar instituciones, equipos (con sus oradores), jueces, salas, rondas y mociones.
-- **RF-001-02** — El sistema deberá ofrecer plantillas descargables (CSV y Excel) para: instituciones, equipos con oradores (una fila por orador), jueces, salas y conflictos.
+- **RF-001-01** — El sistema deberá permitir crear, ver, editar, buscar y filtrar instituciones, equipos (con sus oradores), jueces, salas y mociones. Las rondas se crean y editan en la spec 000 (RF-000-09).
+- **RF-001-02** — El sistema deberá ofrecer plantillas descargables (CSV y Excel) para: instituciones, equipos con oradores (una fila por orador), jueces y salas. La plantilla de conflictos pertenece a la spec 002.
 - **RF-001-03** — Cuando el tab suba un fichero, el sistema deberá mostrar una vista previa con cada fila clasificada como "nueva", "actualiza existente" o "error", y el motivo de cada error.
 - **RF-001-04** — Si hay alguna fila con error, el sistema no deberá permitir confirmar la importación hasta corregir el fichero. La importación es todo o nada.
-- **RF-001-05** — Cuando una persona del fichero tenga el mismo email que una persona ya registrada en ADA, el sistema deberá reutilizarla en vez de crear otra.
+- **RF-001-05** — Cuando una persona del fichero tenga el mismo email que una persona ya registrada en la organización, el sistema deberá reutilizarla en vez de crear otra.
 - **RF-001-06** — Cuando un equipo o juez del fichero pertenezca a una institución inexistente, el sistema deberá proponer crearla en la vista previa.
 - **RF-001-07** — El sistema deberá aceptar CSV separado por comas o punto y coma, en UTF-8 o Windows-1252, y ficheros .xlsx.
 - **RF-001-08** — El sistema deberá permitir copiar instituciones, equipos y jueces desde un torneo anterior.
@@ -38,7 +38,7 @@ Miembro del equipo de tab.
 - Claves de coincidencia al importar: institución → código; equipo → nombre dentro del torneo; persona → email (o nombre completo + equipo si no hay email); sala → nombre.
 - Una persona solo puede ser oradora de un equipo por torneo. Puede ser oradora y jueza a la vez solo si el tab lo confirma (aviso).
 - Nombres de equipo y sala únicos dentro del torneo.
-- Nota de juez dentro del rango configurado (por defecto 1,0–5,0).
+- Nota de juez dentro del rango configurado en las reglas del torneo (por defecto 1,0–5,0).
 - Un equipo retirado no se empareja en rondas posteriores; sus debates pasados siguen contando.
 
 ## 6. Criterios de aceptación
@@ -72,3 +72,4 @@ Miembro del equipo de tab.
 
 ## Historial
 - 2026-11-25 — creación.
+- 2026-12-02 — las rondas quedan en la spec 000 y la plantilla de conflictos en la 002; el rango de la nota de juez se configura en las reglas del torneo; "registrada en la organización" en RF-001-05.

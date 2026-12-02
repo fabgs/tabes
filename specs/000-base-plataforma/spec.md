@@ -5,7 +5,7 @@
 | Estado | borrador |
 | Fase | 1 |
 | Depende de | — |
-| Última actualización | 2026-11-26 |
+| Última actualización | 2026-12-02 |
 
 ## 1. Objetivo
 Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de tab, creación de torneos a partir de los formatos de ADA (Académico y BP) con reglas configurables, gestión de rondas, registro de auditoría y un entorno publicado en internet con copias de seguridad.
@@ -26,7 +26,7 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - **RF-000-02** — Cuando un usuario solicite restablecer su contraseña, el sistema deberá enviarle un enlace de un solo uso que caduque en 24 h.
 - **RF-000-03** — El sistema deberá incluir dos plantillas de formato, "Académico" y "British Parliament", con los turnos, posiciones y tiempos de `docs/glosario.md` como valores por defecto. Cada organización podrá crear sus propias plantillas a partir de ellas.
 - **RF-000-04** — Cuando se cree un torneo a partir de una plantilla, el sistema deberá copiar sus reglas al torneo; los cambios posteriores en la plantilla no afectarán a ese torneo.
-- **RF-000-05** — El sistema deberá permitir configurar por torneo: equipos por debate (2 o 4), nombres de posiciones, turnos (orden, posición, nombre, duración, si puntúa), oradores por equipo (mínimo y máximo), rango y paso de puntos de orador, puntos de equipo por puesto, empates permitidos, regla de ganador, modo de panel (consenso o voto individual), rúbrica por criterios opcional, tamaño de panel por defecto, reglas de emparejamiento y orden de desempates.
+- **RF-000-05** — El sistema deberá permitir configurar por torneo: equipos por debate (2 o 4), nombres de posiciones, turnos (orden, posición, nombre, duración, si puntúa), oradores por equipo (mínimo y máximo), rango y paso de puntos de orador, puntos de equipo por puesto, empates permitidos, regla de ganador, modo de panel (consenso o voto individual), rúbrica por criterios opcional, tamaño de panel por defecto, rango de la nota de los jueces, reglas de emparejamiento (incluidos los puntos del bye) y orden de desempates.
 - **RF-000-06** — El sistema deberá permitir modificar el número de refutaciones del formato Académico y el tiempo de la última refutación, regenerando la lista de turnos.
 - **RF-000-07** — Si un torneo ya tiene boletas confirmadas, cuando se modifique una regla que afecte a puntuaciones o clasificaciones, el sistema deberá pedir confirmación explícita y registrar el cambio.
 - **RF-000-08** — El sistema deberá gestionar los estados del torneo: borrador, en curso, finalizado y archivado. Un torneo archivado será de solo lectura.
@@ -46,7 +46,8 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - `score_min < score_max`; `score_step > 0` y `(score_max − score_min)` múltiplo del paso.
 - Número de posiciones = equipos por debate; cada turno pertenece a una posición existente.
 - `points_by_rank` tiene tantos valores como equipos por debate y es no creciente.
-- El orden de desempates solo admite métricas conocidas (spec 006) y sin repetir.
+- El orden de desempates solo admite las claves de métrica de `docs/glosario.md` (las calcula la spec 006) y sin repetir.
+- Rango de la nota de los jueces: mínimo < máximo.
 - `speakers_per_team_min ≤ speakers_per_team_max`.
 
 ## 6. Criterios de aceptación
@@ -94,3 +95,4 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 ## Historial
 - 2026-11-25 — creación.
 - 2026-11-26 — accesibilidad WCAG 2.2 AA: RF-000-15 reescrito, RF-000-17 a 19 y AC-000-12 a 17.
+- 2026-12-02 — RF-000-05: se añaden el rango de la nota de los jueces y los puntos del bye; los desempates se validan contra la lista de claves del glosario.

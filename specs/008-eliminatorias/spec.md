@@ -33,6 +33,7 @@ Miembro del equipo de tab; público (cuadro publicado).
 ## 5. Reglas de negocio y validaciones
 - El cuadro se fija al generar la primera eliminatoria; cambios manuales posteriores quedan en auditoría.
 - Un equipo eliminado no aparece en rondas posteriores.
+- Un pase directo (RF-008-04) no es un debate: el equipo avanza a la siguiente eliminatoria sin resultado ni puntos, y el cuadro lo muestra como pase directo.
 - Equipo retirado tras el break: el tab decide si lo sustituye el siguiente clasificado (acción manual con motivo).
 
 ## 6. Criterios de aceptación
@@ -63,4 +64,4 @@ Miembro del equipo de tab; público (cuadro publicado).
 
 ## Historial
 - 2026-11-25 — creación (adelantada de la fase 2, antigua 103).
-- 2026-12-02 — dependencias: se añade la 007, porque el cuadro se publica en la web pública (RF-008-09, AC-008-06).
+- 2026-12-02 — dependencias: se añade la 007, porque el cuadro se publica en la web pública (RF-008-09, AC-008-06). Se aclara que un pase directo no es un debate.

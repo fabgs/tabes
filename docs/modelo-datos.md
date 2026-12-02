@@ -14,7 +14,7 @@
 | M5 | **`round_id` desnormalizado** en `DebateTeam` y `DebateAdjudicator`. | Permite que PostgreSQL garantice "un equipo/juez como máximo una vez por ronda" con un `UNIQUE`. |
 | M6 | **Boletas versionadas e inmutables una vez confirmadas.** Corregir = nueva versión. | Trazabilidad ante reclamaciones; nunca se pierde un resultado. |
 | M7 | **Hojas de boleta** (`BallotSheet`): una por juez (voto individual) o una única (consenso). Resultados agregados en `TeamResult`/`SpeechScore` al confirmar. | Soporta ambos modos de panel sin ramas en las consultas de clasificación. |
-| M8 | **Clasificaciones calculadas**, no almacenadas (solo boletas confirmadas). | Siempre coherentes; con 250 personas el cálculo es instantáneo. Se cachean en Redis. |
+| M8 | **Clasificaciones calculadas**, no almacenadas (solo boletas confirmadas). | Siempre coherentes; con 250 personas el cálculo es instantáneo. Se cachean en Valkey. |
 | M9 | **Configuración tipada** en columnas; listas (turnos, desempates, rúbrica) en `JSONB` validado por esquema. | Validación fuerte sin multiplicar tablas de configuración. |
 | M10 | **Integridad en la base de datos**: `UNIQUE`, `CHECK` y `UNIQUE` parciales, no solo validación en Python. | El tab no puede quedar en estado imposible aunque haya un bug o dos personas editando a la vez. |
 | M11 | Claves `bigint` internas; **slugs** para URLs públicas; **tokens aleatorios** (≥128 bits) para enlaces privados. | Sin IDs secuenciales enumerables en lo público. |
@@ -59,6 +59,8 @@ erDiagram
     BALLOT ||--|{ TEAM_RESULT : agregado
     BALLOT ||--o{ SPEECH_SCORE : agregado
     ADJUDICATOR ||--o{ CONFLICT : tiene
+    ROUND ||--o{ ROUND_BYE : byes
+    TEAM ||--o{ ROUND_BYE : descansa
     BREAK_CATEGORY ||--o{ BREAKING_TEAM : clasificados
     TEAM ||--o{ BREAKING_TEAM : clasifica
 ```
@@ -136,6 +138,8 @@ Datos mínimos a propósito (RGPD): nada de fecha de nacimiento, DNI ni teléfon
 | pullup_rule | enum | `top`, `bottom`, `random`, `fewest_pullups` | idem |
 | avoid_same_institution | bool | | |
 | odd_team_policy | enum | `swing`, `bye` | `swing` |
+| bye_points | smallint | ⚠ (solo con `bye`) | — |
+| adj_score_min / adj_score_max | decimal(4,2) | 1,0 / 5,0 ⚠ | idem |
 | bp_position_cost | enum | — | `squared`, `entropy` |
 | team_tiebreaks | JSONB list[str] | `["points","speaker_total","draw_strength"]` | `["points","speaker_total","firsts","seconds"]` |
 | speaker_tiebreaks | JSONB list[str] | `["total","average"]` | |
@@ -148,7 +152,7 @@ Datos mínimos a propósito (RGPD): nada de fecha de nacimiento, DNI ni teléfon
 
 Esquema de `speech_slots`: `{order, side, label, duration_s, scored: bool, kind: "speech"|"questions"|"reply"}`.
 Esquema de `rubric`: `{key, label, min, max, weight}`.
-Las claves de desempate se validan contra el registro de métricas (spec 006).
+Las claves de desempate se validan contra la lista cerrada de claves de métrica del [glosario](glosario.md#métricas-de-clasificación); la spec 006 las calcula.
 
 **`Round`**
 | Campo | Tipo | Notas |
@@ -194,7 +198,7 @@ Las claves de desempate se validan contra el registro de métricas (spec 006).
 | tournament | FK | |
 | person | FK | `UNIQUE(tournament, person)` |
 | institution | FK null | null = independiente |
-| base_score | decimal(4,2) | nota/nivel; `CHECK` dentro del rango configurado por la organización (p. ej. 1–5) |
+| base_score | decimal(4,2) | nota/nivel; `CHECK base_score >= 0` en la BD y, en el servicio, dentro de `adj_score_min`–`adj_score_max` de las reglas del torneo |
 | is_trainee | bool | solo puede ir como juez en prácticas |
 | needs_accessible_venue | bool | |
 | status | enum | `active`, `withdrawn` |
@@ -236,6 +240,9 @@ Restricciones: `UNIQUE(debate, side)`, `UNIQUE(round, team)`, `CHECK side BETWEE
 
 **`DebateAdjudicator`** — `debate`, `round` (desnorm.), `adjudicator`, `role` (`chair`, `panellist`, `trainee`).
 Restricciones: `UNIQUE(round, adjudicator)`, `UNIQUE(debate) WHERE role = 'chair'`.
+
+**`RoundBye`** — ronda sin rival para un equipo: bye por número impar en preliminares (spec 003) o pase directo en eliminatorias (spec 008). `round`, `team`, `reason` (`odd_teams`, `elim_seed`), `points` (smallint; los de `bye_points` en preliminares, 0 en eliminatorias). `UNIQUE(round, team)`.
+Un bye no es un `Debate`: así la invariante "cada debate tiene exactamente `teams_per_debate` equipos" no tiene excepciones. Un equipo con bye no tiene `DebateTeam` en esa ronda (lo garantiza el servicio y se prueba).
 
 ### 3.7 Resultados
 
@@ -305,4 +312,4 @@ Las eliminatorias (`Round(stage=elim)` + `break_category` + `Debate.bracket_slot
 6. Una sala como máximo en un debate por ronda. (`UNIQUE(round, venue)`)
 7. Una persona en un único equipo por torneo. (`UNIQUE(tournament, person)` en `Speaker`)
 
-Invariantes que garantiza el código (y se prueban): número de equipos por debate = `teams_per_debate`; puntuaciones dentro de rango y paso; coherencia ganador/totales según `winner_rule`; nada público sin `*_released_at`.
+Invariantes que garantiza el código (y se prueban): número de equipos por debate = `teams_per_debate`; un equipo con bye (`RoundBye`) no juega ningún debate en esa ronda; nota de juez dentro del rango de las reglas; puntuaciones dentro de rango y paso; coherencia ganador/totales según `winner_rule`; nada público sin `*_released_at`.

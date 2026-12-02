@@ -5,7 +5,7 @@
 | Estado | borrador |
 | Fase | 1 |
 | Depende de | 005 |
-| Última actualización | 2026-11-25 |
+| Última actualización | 2026-12-02 |
 
 ## 1. Objetivo
 Calcular en todo momento la clasificación de equipos y de oradores con los criterios de desempate que configure cada torneo, y determinar qué equipos pasan a eliminatorias (break) en cada categoría, señalando los empates que necesiten decisión humana.
@@ -37,6 +37,7 @@ Miembro del equipo de tab. (Publicación al público en la spec 007.)
 
 ## 5. Reglas de negocio y validaciones
 - Draw strength excluye a los rivales comodín.
+- Los puntos de un bye (spec 003) se suman a los puntos de equipo. Un bye no aporta puntos de orador, margen ni rival.
 - Media de oradores: sobre los turnos efectivamente hablados; los iron-man cuentan una vez por turno.
 - Un equipo retirado sigue en la clasificación con los resultados que tenga, marcado como retirado, y no puede entrar al break.
 - Categorías de break se procesan por prioridad: un equipo que pasa en la general no ocupa plaza en noveles (salvo configuración contraria).
@@ -71,3 +72,4 @@ Miembro del equipo de tab. (Publicación al público en la spec 007.)
 
 ## Historial
 - 2026-11-25 — creación.
+- 2026-12-02 — los puntos de un bye cuentan como puntos de equipo.

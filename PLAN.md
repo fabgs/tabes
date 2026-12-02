@@ -46,7 +46,7 @@ Inicio más tarde posible: **N − 14/16 semanas** con app; **N − 8 semanas** 
 | Hito | Semana | Contenido | Demo |
 |---|---|---|---|
 | H0 | 0 | Specs aprobadas, repo + CI, servidor de pruebas con HTTPS y copias. | Entorno online vacío. |
-| H1 | 1–2 | 000, 001, 002, 003: base, formatos, datos, importación, conflictos, emparejamientos. | Importar el último Nacional (anonimizado) y generar draws. |
+| H1 | 1–2 | 000, 001, 002, 003: base, formatos, datos, importación, conflictos, emparejamientos. | Importar el último Nacional (anonimizado) y generar draws: la ronda 1 con los datos importados y las siguientes con resultados simulados. |
 | H2 | 3–4 | 004, 005, 006, 007, 008: jueces y salas, boletas, clasificaciones, break, web pública, eliminatorias. | Torneo simulado completo hasta la final. |
 | H3 | 5 | Simulacro con socios, ajustes, manual y formación del tab. | Acta de aceptación. |
 
@@ -104,7 +104,7 @@ Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py wa
 **Detalle (preguntas abiertas de cada spec que faltaban aquí)**
 16. Logo en alta resolución (claro y oscuro), colores corporativos y nombre visible. (000)
 17. Escala de la nota de los jueces (1–5, 1–10…). (001)
-18. Si hay bye, cuántos puntos da. (003)
+18. Si hay bye, cuántos puntos da y si cuenta como victoria en los desempates. (003)
 19. ¿Las salas tienen prioridad (mejores aulas) o da igual? (004)
 20. ¿Doble control obligatorio al confirmar boletas? ¿Cuántos puntos se dan por incomparecencia? (005)
 21. Categorías de oradores y límite de equipos por institución en el break. (006)
@@ -127,7 +127,8 @@ Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py wa
 1. Presentar el proyecto a la junta de ADA.
 2. Reunión para responder a §7 y conseguir boletas, hoja de inscripción y la fecha del Nacional.
 3. Actualizar las specs 000–008 con las respuestas y pasarlas a "en revisión".
-4. Inicializar Git y crear el esqueleto (spec 000) tras la aprobación. Al crear el repositorio:
-   - `git config core.hooksPath .githooks` y `user.email` con el email anónimo de GitHub;
-   - en GitHub, activar **Secret scanning** y **Push protection** (gratis en repos públicos), y en tu cuenta, "Keep my email addresses private" y "Block command line pushes that expose my email";
-   - el primer push, solo cuando `python scripts/check_leaks.py --tree` salga limpio.
+4. Crear el esqueleto (spec 000) tras la aprobación. El repositorio ya existe y es público. Protecciones:
+   - [x] `git config core.hooksPath .githooks` y `user.email` con el email anónimo de GitHub (repetir en cada clon nuevo);
+   - [x] primer push con `python scripts/check_leaks.py --tree` limpio;
+   - [x] en el repositorio de GitHub, **Secret Protection** y **Push protection** activados (gratis en repos públicos);
+   - [x] en la cuenta de GitHub, "Keep my email addresses private" activado. "Block command line pushes that expose my email" no se activa: vale para toda la cuenta y bloquearía otros repositorios del autor que sí usan un email público. En este repositorio lo cubre `scripts/check_leaks.py`, que bloquea cualquier commit o push con un email de autor que no sea el anónimo de GitHub.

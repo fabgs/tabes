@@ -22,7 +22,7 @@ Vocabulario común para specs, código e interfaz. En el código los identificad
 | Revancha | — | Dos equipos que ya se han enfrentado. Se evita en formato de 2 equipos. |
 | Posición / lado | `DebateTeam.side` | A favor / En contra (Académico) o una de las 4 posiciones de BP. Se guarda como índice 0..N-1. |
 | Equipo comodín (swing) | `Team.is_swing` | Equipo formado ad hoc para completar un número impar. No clasifica. |
-| Bye | — | Ronda sin rival para un equipo (alternativa al swing). |
+| Bye | `RoundBye` | Ronda sin rival para un equipo (alternativa al swing). No es un debate. En eliminatorias se llama pase directo. |
 | Moción | `Motion` | Tema del debate. Puede tener **infoslide** (contexto). |
 | Boleta | `Ballot` | Resultado de un debate: ganador/posiciones y puntos de orador. Tiene versiones; solo una confirmada. |
 | Hoja de boleta | `BallotSheet` | Lo que rellena un juez concreto (panel con voto individual) o el panel entero (consenso). |
@@ -42,6 +42,29 @@ Vocabulario común para specs, código e interfaz. En el código los identificad
 | CA (Chief Adjudicator) | rol `ca` | Responsable de jueces y mociones (fase 2: permisos propios). |
 | Boleta electrónica | `Ballot(source=eballot)` | Boleta que el juez rellena desde el móvil con un enlace privado (fase 2). |
 | Feedback | `FeedbackSubmission` | Valoración de equipos (y jueces) sobre los jueces (fase 2). |
+
+## Métricas de clasificación
+
+Lista cerrada de claves que admiten `team_tiebreaks` y `speaker_tiebreaks` en las reglas del torneo. La spec 000 valida contra esta lista; la spec 006 define cómo se calcula cada una. Añadir una métrica es añadirla aquí y en la spec 006.
+
+| Clave | Para | Métrica |
+|---|---|---|
+| `points` | equipos | Puntos de equipo |
+| `wins` | equipos | Victorias |
+| `speaker_total` | equipos | Total de puntos de orador |
+| `speaker_average` | equipos | Media de puntos de orador |
+| `margin_sum` | equipos | Suma de márgenes |
+| `draw_strength` | equipos | Suma de los puntos de los rivales |
+| `who_beat_whom` | equipos | Enfrentamiento directo (solo entre dos equipos empatados) |
+| `firsts` | equipos (BP) | Número de primeros puestos |
+| `seconds` | equipos (BP) | Número de segundos puestos |
+| `votes_won` | equipos (voto individual) | Votos de jueces ganados |
+| `random` | equipos | Sorteo con semilla guardada |
+| `total` | oradores | Total de puntos |
+| `average` | oradores | Media |
+| `trimmed_average` | oradores | Media recortada (sin la mejor ni la peor nota) |
+| `stdev` | oradores | Desviación típica (menor es mejor) |
+| `rounds_spoken` | oradores | Número de rondas habladas |
 
 ## Formatos de ADA
 

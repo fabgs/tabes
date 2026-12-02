@@ -143,7 +143,7 @@ id = "A"
 nombre = "Gestión de datos e importación"
 spec = "001"
 tareas = []
-# Si el plan de la 001 pone el CRUD de rondas y mociones en apps/tournaments, añádelo aquí.
+# Si el plan de la 001 pone el CRUD de mociones en apps/tournaments, añádelo aquí.
 ficheros = ["apps/participants/**", "tests/e2e/participants/**"]
 verificacion = "uv run pytest apps/participants"
 

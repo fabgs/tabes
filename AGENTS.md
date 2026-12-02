@@ -37,7 +37,7 @@ spec.md (qué y por qué) ─► plan.md (cómo) ─► tasks.md (pasos) ─► 
 
 ## Stack
 
-Python 3.13 · Django 5.2 LTS · PostgreSQL 17 · Redis · HTMX 2 + Alpine.js 3 + SortableJS · Tailwind 4 · pytest + Hypothesis + Playwright · uv · ruff · mypy · Docker Compose · Caddy. Detalle y motivos en [docs/arquitectura.md](docs/arquitectura.md).
+Python 3.13 · Django 5.2 LTS · PostgreSQL 17 · Valkey (compatible con Redis) · HTMX 2 + Alpine.js 3 + SortableJS · Tailwind 4 · pytest + Hypothesis + Playwright · uv · ruff · mypy · Docker Compose · Caddy. Detalle y motivos en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Comandos
 
@@ -46,7 +46,7 @@ Python 3.13 · Django 5.2 LTS · PostgreSQL 17 · Redis · HTMX 2 + Alpine.js 3 
 | Para | Comando |
 |---|---|
 | Instalar dependencias | `uv sync` |
-| Levantar servicios (BD, Redis) | `docker compose up -d db redis` |
+| Levantar servicios (BD, caché) | `docker compose up -d db valkey` |
 | Migrar | `uv run manage.py migrate` |
 | Servidor de desarrollo | `uv run manage.py runserver` |
 | Tests | `uv run pytest` (rápidos) · `uv run pytest -m e2e` (Playwright) |
@@ -78,7 +78,7 @@ Apps: `core`, `tournaments`, `participants`, `conflicts`, `draw`, `allocation`, 
 - **Frontend**: HTMX para peticiones parciales, Alpine para estado local, SortableJS para arrastrar y soltar. Sin frameworks SPA. Toda interacción de arrastrar tiene alternativa con teclado y con clics sueltos.
 - **Accesibilidad**: WCAG 2.2 AA ([constitución](docs/constitucion.md), principio XIII). HTML semántico y elementos nativos antes que ARIA; nada depende solo del color; todo se usa con teclado y con el foco visible; cada fragmento HTMX anuncia el cambio (`aria-live`) y deja el foco en un sitio lógico; contraste comprobado también con los colores de cada organización.
 - **Tests**: pytest + factory_boy; Hypothesis en motores; nombres `test_<comportamiento_esperado>`; nada de tests que dependan del orden o de la hora real.
-- **Dependencias**: no añadas paquetes sin ADR en `docs/arquitectura.md`. Comprueba la licencia de cada paquete: en la web, compatible con AGPL-3.0 (MIT, BSD, Apache-2.0, ISC, PSF, LGPL, GPL-3.0, AGPL-3.0); nada privativo, GPL-2.0-only ni SSPL.
+- **Dependencias**: no añadas paquetes sin ADR en `docs/arquitectura.md`. Comprueba la licencia de cada paquete: en la web, compatible con AGPL-3.0 (MIT, BSD, Apache-2.0, ISC, PSF, MPL-2.0, LGPL, GPL-3.0, AGPL-3.0); nada privativo, GPL-2.0-only ni SSPL.
 - **Cabecera de licencia**: todo fichero de código nuevo empieza con `# SPDX-License-Identifier: AGPL-3.0-or-later` (o el comentario equivalente del lenguaje).
 - **Ramas**: `NNN-slug-de-la-spec`. Commits estilo Conventional Commits: `feat(draw): ...`, `fix(results): ...`.
 
