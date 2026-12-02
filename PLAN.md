@@ -18,7 +18,7 @@ La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Na
 | Parte | Contenido | Desarrollo (con IA) |
 |---|---|---|
 | **1 — Tabulación** | Specs 000–009: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas (hoja de ítems, faltas y nominaciones en Académico; solo puestos en BP, con puntos de orador opcionales), clasificaciones, premios individuales y break, web pública, **rondas eliminatorias** y valoración del feedback (mejor juez). | ~4 semanas + 1 semana de simulacro |
-| **Mejoras opcionales** | Specs 101, 102, 104, 105: boletas electrónicas (el juez rellena el acta en su móvil), valoración de jueces desde el móvil de cada equipo, roles y permisos, exportación PDF/Excel. | ~1 semana |
+| **Mejoras opcionales** | Specs 101, 102, 104, 105, 106: boletas electrónicas (el juez rellena el acta en su móvil), valoración de jueces desde el móvil de cada equipo, roles y permisos, exportación PDF/Excel, estadísticas de uso sin datos personales. | ~1 semana |
 | **2 — App de debatientes** | Specs 201–203 (backend) + app iOS/Android (Expo): cuentas, mi ronda, horario en vivo, avisos push, resultados, cronómetro. Publicación en tiendas. | ~4 semanas + beta + trámites de tiendas (3–6 semanas, en paralelo) |
 
 En las specs y en la documentación técnica estas partes se llaman **fases**: Parte 1 = fase 1 (specs 000–099), Mejoras opcionales = fase 2 (specs 100–199) y Parte 2 = fase 3 (specs 200–299).
@@ -71,6 +71,7 @@ Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py wa
 | 101 Boletas electrónicas | Mejoras | borrador |
 | 102 Valoración de jueces desde el móvil | Mejoras | borrador |
 | 104 Roles · 105 Exportación | Mejoras | por escribir |
+| 106 Estadísticas de uso | Mejoras | borrador |
 | 201 Cuentas · 202 API · 203 Notificaciones y horario | 2 | por escribir |
 
 ## 6. Operación del Nacional (checklist)
@@ -82,6 +83,7 @@ Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py wa
 - [ ] Draw imprimible y exportación del torneo preparados como plan B en papel.
 - [ ] Wi-Fi de la sede comprobada; móvil con datos como respaldo para el tab.
 - [ ] Congelar cambios de código desde N − 3 semanas salvo correcciones.
+- [ ] [Guía de incidencias](docs/incidencias.md) leída por el equipo de tab; responsable de tab y guardia técnica decididos; vuelta a la versión anterior y despliegue sin GitHub ensayados.
 
 ## 7. Reglas de ADA: lo que ya se sabe y lo que falta
 

@@ -23,6 +23,8 @@ Primer cliente: **Asociación de Debate de Alicante (ADA)**.
 | [docs/glosario.md](docs/glosario.md) | Vocabulario del dominio y formatos de ADA |
 | [docs/app-movil.md](docs/app-movil.md) | App de debatientes, notificaciones y publicación en tiendas |
 | [specs/](specs/) | Especificaciones por funcionalidad (spec → plan → tasks) |
+| [docs/flujo-de-trabajo.md](docs/flujo-de-trabajo.md) | Guía práctica: de la idea a `main` con los comandos, paso a paso |
+| [docs/incidencias.md](docs/incidencias.md) | Qué hacer si algo falla con un torneo en marcha: tipos de incidencia, plan B en papel, arreglo urgente y quién decide |
 | [docs/trabajo-paralelo.md](docs/trabajo-paralelo.md) | Cómo trabajan varios agentes a la vez: oleadas, carriles, controles e integración |
 | [.claude/commands/](.claude/commands/) | Comandos `/sdd-spec`, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement`, `/sdd-verify`, `/sdd-wave` |
 

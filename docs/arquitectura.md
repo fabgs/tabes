@@ -114,6 +114,7 @@ Detalle y criterios en las specs 003 y 004; aquí solo la estrategia.
 - **Proveedor**: cualquier VPS de la UE. Base: 2 vCPU / 4 GB RAM / 40 GB SSD. Opciones a nov. 2026: OVHcloud VPS-1 (desde 3,81 €/mes), Hetzner CX23 (5,99 €/mes, disponibilidad intermitente). Todo está dockerizado, así que cambiar de proveedor cuesta horas, no semanas.
 - **Refuerzo para el Nacional** (solo si la prueba de carga lo pide): ampliar el VPS a 4 vCPU / 8 GB la semana del torneo, facturado por horas (en Hetzner, sin ampliar el disco para poder volver al plan pequeño), o poner Cloudflare (plan gratuito) delante de las páginas públicas, purgando su caché al publicar. Procedimiento en `deploy/nacional.md`.
 - **CI/CD**: en cada PR, lint + tipos + tests. En `main`, construcción de imagen y despliegue a staging; producción con etiqueta de versión.
+- **Despliegue de emergencia**: la imagen tiene que poder construirse y desplegarse desde el equipo de quien mantiene la plataforma, sin depender de GitHub, y tiene que poder volverse a la versión anterior. Se ensaya antes de cada torneo importante (ver [incidencias](incidencias.md)).
 
 ## 7. Dimensionado (objetivo: 250 usuarios simultáneos, diseño para 500)
 
@@ -135,7 +136,7 @@ Detalle y criterios en las specs 003 y 004; aquí solo la estrategia.
 
 Objetivos: **RPO ≤ 1 h** en días de torneo, **RTO ≤ 1 h**. Simulacro de restauración documentado en `deploy/restore.md` y ensayado cada trimestre y antes de cada torneo importante.
 
-Plan B en directo: draw imprimible desde el navegador (CSS de impresión) y exportación del torneo, para seguir con papel si cayera el servidor.
+Plan B en directo: draw imprimible desde el navegador (CSS de impresión) y exportación del torneo, para seguir con papel si cayera el servidor. Qué hacer en cada caso: [guía de incidencias](incidencias.md).
 
 ## 9. Seguridad
 
@@ -153,6 +154,7 @@ Plan B en directo: draw imprimible desde el navegador (CSS de impresión) y expo
 - Web pública: opción de mostrar solo iniciales y de no indexar en buscadores.
 - Servidores y copias en la UE.
 - Derecho de supresión: borrado o anonimización de `Person` conservando la integridad de resultados históricos.
+- Estadísticas de uso (spec 106): solo totales, sin cookies, sin servicios de terceros y sin guardar direcciones de red. Los registros de acceso del servidor que las contengan se borran en un plazo corto.
 
 ## 11. Decisiones de arquitectura (ADR)
 
