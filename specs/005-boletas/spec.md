@@ -116,7 +116,7 @@ Miembro del equipo de tab. (En fase 2, el juez desde su móvil con el mismo form
 - Guardar una boleta < 500 ms.
 
 ## 9. Fuera de alcance
-- Boletas electrónicas desde el móvil del juez (fase 2, spec 101), que reutilizarán estas validaciones.
+- Boletas electrónicas desde el móvil del juez (spec 011), que reutilizan estas validaciones.
 - Doble entrada ciega (dos personas teclean por separado y se comparan): se valorará.
 - Sanciones que no salen de un debate (por ejemplo, por conducta fuera de la sala): la descalificación se hace desde la gestión de equipos (spec 001).
 - El discurso final de los tres mejores oradores y su veredicto: se celebran fuera de la herramienta.
@@ -142,3 +142,4 @@ Miembro del equipo de tab. (En fase 2, el juez desde su móvil con el mismo form
 - 2026-12-02 — dependencias: se añade la 004, porque el voto individual (RF-005-09, AC-005-07) necesita el panel asignado.
 - 2026-12-02 — reescrita para coincidir con el reglamento del III Torneo Nacional: dos modos de puntuación (ítems de equipo y puntos de orador), hoja de ítems, avisos y faltas, nominaciones a mejor orador y a mejor intervención, acta de solo ganador y posiciones sorteadas en la sala. Se renumeran los RF y los AC; los ID citados en las entradas anteriores de este historial son los de la versión previa. La puntuación de BP quedó entonces por definir.
 - 2026-12-02 — BP definido: modo solo puestos (RF-005-12, AC-005-26); los puntos de orador quedan como opción.
+- 2026-12-02 — las boletas electrónicas pasan a la primera entrega como spec 011.

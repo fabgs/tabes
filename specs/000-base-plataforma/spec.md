@@ -47,6 +47,9 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - **RF-000-17** — Toda la interfaz deberá cumplir WCAG 2.2 nivel AA ([constitución, principio XIII](../../docs/constitucion.md)). Esta spec fija la base común que heredan las demás: idioma de la página declarado, título único por página, enlace "Saltar al contenido", foco siempre visible, regiones de cabecera, navegación, contenido y pie, y anuncio a los lectores de pantalla de cada actualización parcial y de cada mensaje de éxito o error.
 - **RF-000-18** — Cuando la sesión vaya a caducar, el sistema deberá avisar al menos 2 minutos antes y permitir ampliarla sin perder lo que se esté escribiendo.
 - **RF-000-19** — El inicio de sesión deberá admitir gestores de contraseñas y pegar en los campos, sin pruebas que exijan resolver acertijos, cálculos o reconocer imágenes.
+- **RF-000-20** — Tras 5 intentos fallidos seguidos de inicio de sesión en una cuenta, el sistema deberá rechazar nuevos intentos en esa cuenta durante 15 minutos, con el mismo mensaje exista o no la cuenta.
+- **RF-000-21** — El sistema deberá permitir a cada usuario activar un segundo factor para su cuenta: un código de un solo uso generado por una aplicación de autenticación, que se puede pegar. Es opcional. Mientras esté activado, se pide al iniciar sesión después de la contraseña. Al activarlo, el usuario recibe 10 códigos de recuperación de un solo uso, y puede marcar un dispositivo como de confianza durante 30 días. Para desactivarlo, el usuario deberá escribir un código válido.
+- **RF-000-22** — Un administrador deberá poder ver qué usuarios tienen activado el segundo factor y desactivar el de otro usuario que lo haya perdido. Queda en auditoría, y ese usuario puede volver a activarlo cuando quiera.
 
 ## 5. Reglas de negocio y validaciones
 - Puntos de orador (solo en ese modo de puntuación): `score_min < score_max`; `score_step > 0` y `(score_max − score_min)` múltiplo del paso.
@@ -60,6 +63,7 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - Rango de la nota de los jueces: mínimo < máximo.
 - `speakers_per_team_min ≤ speakers_per_team_max`; mínimo de personas que deben intervenir ≤ `speakers_per_team_max`.
 - Rango de la valoración del feedback: mínimo < máximo.
+- Las cuentas son personales: una por persona y no se comparten, porque la auditoría dice quién hizo cada cosa.
 
 ## 6. Criterios de aceptación
 - **AC-000-01** — Dado un visitante sin sesión, cuando abre cualquier página de la zona de tab, entonces es redirigido al login.
@@ -81,6 +85,9 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - **AC-000-17** — Con NVDA y Firefox, cuando guardo las reglas del torneo, entonces se anuncia "Reglas guardadas" (o el error concreto) y el foco no salta al principio de la página.
 - **AC-000-18** — Dada una hoja de ítems con un ítem de mínimo 5 y máximo 0, o con dos ítems del mismo nombre, cuando guardo, entonces se muestra el error junto a ese ítem y no se guarda.
 - **AC-000-19** — Dado un torneo creado con "British Parliament", entonces tiene 4 equipos por debate, las 4 posiciones y los 8 turnos del glosario con sus duraciones, equipos de 2 oradores, 3, 2, 1 y 0 puntos por puesto y puntuación por solo puestos; cuando cambio el modo a puntos de orador, se me pide el rango y se propone de 50 a 100 con paso 1.
+- **AC-000-20** — Dada una cuenta existente, cuando se introducen 5 contraseñas erróneas seguidas, entonces el sexto intento se rechaza aunque la contraseña sea correcta, durante 15 minutos; y con un email que no existe, el mensaje es el mismo.
+- **AC-000-21** — Dado un usuario con el segundo factor activado, cuando pone bien su email y su contraseña, entonces no entra hasta escribir o pegar un código válido; un código de recuperación le deja entrar una sola vez; y en un dispositivo marcado como de confianza hace 10 días no se le pide. Un usuario que no lo ha activado entra solo con su email y su contraseña.
+- **AC-000-22** — Dado un usuario que ha perdido su segundo factor, cuando un administrador se lo desactiva, entonces el cambio aparece en auditoría con quién lo hizo y el usuario entra con su email y su contraseña.
 
 ## 7. Casos límite
 - Dos administradores editando las reglas a la vez: el segundo recibe aviso de que han cambiado.
@@ -94,6 +101,7 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 
 ## 9. Fuera de alcance
 - Roles diferenciados (admin, tab, CA, juez): fase 2. En fase 1 todo usuario del tab puede todo.
+- Segundo factor por SMS o por correo, y llaves físicas.
 - Registro público de usuarios, inicio de sesión con Google.
 - Panel propio para que cada asociación cambie su marca o se dé de alta sola: en el MVP lo configura el autor desde la administración interna.
 
@@ -117,3 +125,4 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - 2026-12-02 — RF-000-05: se añaden el rango de la nota de los jueces y los puntos del bye; los desempates se validan contra la lista de claves del glosario.
 - 2026-12-02 — ajuste al reglamento del III Torneo Nacional: modo de puntuación, hoja de ítems, penalizaciones, nominaciones, moción única y reglas de eliminatorias en RF-000-05; refutación cruzada en RF-000-06; AC-000-02, 04, 05 y 06 reescritos; AC-000-18 y 19 nuevos. La puntuación de BP quedó entonces por definir.
 - 2026-12-02 — BP definido: solo puestos (3-2-1-0) por defecto y puntos de orador como opción (RF-000-03, RF-000-05, AC-000-19). Queda abierto lo de las nominaciones en BP.
+- 2026-12-02 — seguridad del acceso del tab: bloqueo tras intentos fallidos y segundo factor opcional, que activa cada usuario (RF-000-20 a 22, AC-000-20 a 22).

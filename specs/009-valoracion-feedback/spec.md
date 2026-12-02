@@ -65,7 +65,7 @@ Miembro del equipo de tab. Los equipos valoran en papel o por el medio que use l
 - Privacidad: las valoraciones no aparecen en logs ni en exportaciones públicas.
 
 ## 9. Fuera de alcance
-- Que los equipos valoren desde el móvil con un enlace privado: fase 2 (spec 102, que amplía esta). Preguntas de texto, valoraciones entre jueces y que la valoración ajuste la nota de nivel del juez: sin spec todavía.
+- Que los equipos valoren desde el móvil con un enlace privado: spec 012, que amplía esta. Preguntas de texto, valoraciones entre jueces y que la valoración ajuste la nota de nivel del juez: sin spec todavía.
 - Enseñar a cada juez sus valoraciones.
 - Decidir el premio cuando hay empate: lo decide la organización.
 
@@ -79,3 +79,4 @@ Miembro del equipo de tab. Los equipos valoran en papel o por el medio que use l
 ## Historial
 - 2026-12-02 — creación, a partir del reglamento del III Torneo Nacional (premio al mejor juez). Adelanta la parte mínima de la antigua spec 102.
 - 2026-12-02 — la valoración desde el móvil pasa a tener spec propia (102).
+- 2026-12-02 — la valoración desde el móvil pasa a la primera entrega como spec 012.
