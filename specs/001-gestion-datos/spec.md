@@ -31,8 +31,10 @@ Miembro del equipo de tab.
 - **RF-001-08** — El sistema deberá permitir copiar instituciones, equipos y jueces desde un torneo anterior.
 - **RF-001-09** — El sistema deberá permitir marcar la disponibilidad de equipos, jueces y salas por ronda, individualmente y en bloque. Al crear una ronda se copiará la disponibilidad de la anterior.
 - **RF-001-10** — El sistema deberá permitir retirar equipos, jueces y salas (baja lógica) conservando su histórico.
-- **RF-001-11** — El sistema deberá permitir añadir una o varias mociones por ronda, con infoslide opcional.
+- **RF-001-11** — El sistema deberá permitir añadir mociones con infoslide opcional: una o varias por ronda o, si el torneo usa la misma para todas las rondas, una única moción del torneo.
 - **RF-001-12** — El sistema deberá mostrar avisos (no bloqueantes) cuando un equipo tenga menos o más oradores de los que permite el formato.
+- **RF-001-13** — El sistema deberá permitir marcar a un orador como capitán de su equipo, a mano o en la importación; como mucho uno por equipo.
+- **RF-001-14** — El sistema deberá permitir descalificar a un equipo indicando el motivo, y deshacerlo; ambas acciones quedarán en auditoría.
 
 ## 5. Reglas de negocio y validaciones
 - Claves de coincidencia al importar: institución → código; equipo → nombre dentro del torneo; persona → email (o nombre completo + equipo si no hay email); sala → nombre.
@@ -40,6 +42,9 @@ Miembro del equipo de tab.
 - Nombres de equipo y sala únicos dentro del torneo.
 - Nota de juez dentro del rango configurado en las reglas del torneo (por defecto 1,0–5,0).
 - Un equipo retirado no se empareja en rondas posteriores; sus debates pasados siguen contando.
+- Un equipo descalificado tampoco se empareja en rondas posteriores ni puede pasar a eliminatorias; sus debates pasados siguen contando para sus rivales.
+- Si se marca un capitán nuevo en un equipo que ya tenía, el anterior deja de serlo.
+- Con moción única del torneo, las rondas no tienen moción propia.
 
 ## 6. Criterios de aceptación
 - **AC-001-01** — Dado un Excel con 20 equipos y 100 oradores válidos, cuando lo importo, entonces la vista previa muestra 20 equipos y 100 oradores "nuevos" y, al confirmar, aparecen todos en el torneo.
@@ -50,6 +55,10 @@ Miembro del equipo de tab.
 - **AC-001-06** — Dado un torneo con la ronda 2 creada, cuando creo la ronda 3, entonces su disponibilidad es la misma que la de la ronda 2.
 - **AC-001-07** — Dado un equipo con resultados en las rondas 1 y 2, cuando lo retiro, entonces no aparece como disponible en la ronda 3 y sus resultados siguen en el histórico.
 - **AC-001-08** — Dado un torneo anterior con 15 instituciones, cuando copio participantes desde él, entonces las instituciones y personas se reutilizan, no se duplican.
+- **AC-001-09** — Dado un torneo Académico con la misma moción para todo el torneo, cuando guardo la moción, entonces las 4 rondas la muestran y ninguna permite añadir otra.
+- **AC-001-10** — Dado un equipo de 4 oradores con Ana como capitana, cuando marco a Luis como capitán, entonces el capitán es Luis y Ana deja de serlo.
+- **AC-001-11** — Dado un equipo con resultados en las rondas 1 y 2, cuando lo descalifico con motivo "falta muy grave", entonces no aparece como disponible en la ronda 3, sus resultados siguen en el histórico y la acción consta en auditoría con el motivo.
+- **AC-001-12** — Dado un Excel de equipos con dos oradores marcados como capitán en el mismo equipo, cuando lo subo, entonces ambas filas se marcan como error.
 
 ## 7. Casos límite
 - Fichero vacío o solo con cabecera → mensaje claro.
@@ -65,11 +74,15 @@ Miembro del equipo de tab.
 - Formulario público de inscripción de equipos.
 - Sincronización con Google Sheets.
 - Fusión manual de personas duplicadas (se valorará en fase 2).
+- Formadores de los equipos y encargados de sala: no se guardan.
+- Cobro de inscripciones.
 
 ## 10. Preguntas abiertas
-- [ ] ¿Qué columnas tiene hoy la hoja de inscripciones de ADA? Pedir un ejemplo anonimizado. — ADA
-- [ ] ¿Escala de nota de jueces que usa ADA (1–5, 1–10…)? — ADA
+- [ ] ¿Qué columnas tienen hoy los formularios de inscripción de equipos y de jueces? Pedir una exportación sin datos personales. — ADA
+- [ ] ¿Escala de nota de jueces que usa ADA (1–5, 1–10…)? ¿Tienen a los jueces ordenados por nivel? — ADA
+- [ ] ¿Hace falta guardar al formador de cada equipo? Supuesto: no. — ADA
 
 ## Historial
 - 2026-11-25 — creación.
 - 2026-12-02 — las rondas quedan en la spec 000 y la plantilla de conflictos en la 002; el rango de la nota de juez se configura en las reglas del torneo; "registrada en la organización" en RF-001-05.
+- 2026-12-02 — ajuste al reglamento del III Torneo Nacional: moción única del torneo (RF-001-11), capitán (RF-001-13) y descalificación de equipos (RF-001-14); AC-001-09 a 12.

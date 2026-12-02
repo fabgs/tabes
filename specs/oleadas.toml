@@ -52,7 +52,7 @@ integrador = [
 
 # --------------------------------------------------------------------------- oleada 0
 # La base. Un solo carril, porque todo lo demás se apoya en ella. Debe dejar creadas y
-# registradas las 9 apps vacías (con su `tests/`, `urls.py` incluido en config/urls.py y su
+# registradas las 10 apps vacías (con su `tests/`, `urls.py` incluido en config/urls.py y su
 # carpeta `locale/` propia) para que después cada carril sea dueño de carpetas enteras y
 # nadie tenga que tocar settings ni URLs.
 
@@ -83,13 +83,13 @@ verificacion = "uv run poe check"
 [[oleada]]
 id = 1
 estado = "pendiente"
-entrada = "Oleada 0 fusionada. Specs 001 a 008 aprobadas, todas con plan.md y tasks.md, y docs/modelo-datos.md al día con esos planes."
+entrada = "Oleada 0 fusionada. Specs 001 a 009 aprobadas, todas con plan.md y tasks.md, y docs/modelo-datos.md al día con esos planes."
 requiere = [0]
 
 [[oleada.carril]]
 id = "A"
 nombre = "Modelos, migraciones y factories de todas las apps"
-specs = ["001", "002", "003", "004", "005", "006", "007", "008"]
+specs = ["001", "002", "003", "004", "005", "006", "007", "008", "009"]
 tareas = []
 ficheros = [
     "apps/tournaments/models.py", "apps/tournaments/migrations/**", "apps/tournaments/tests/factories.py",
@@ -99,6 +99,7 @@ ficheros = [
     "apps/allocation/models.py", "apps/allocation/migrations/**", "apps/allocation/tests/factories.py",
     "apps/results/models.py", "apps/results/migrations/**", "apps/results/tests/factories.py",
     "apps/standings/models.py", "apps/standings/migrations/**", "apps/standings/tests/factories.py",
+    "apps/feedback/models.py", "apps/feedback/migrations/**", "apps/feedback/tests/factories.py",
     "tests/test_db_invariants.py",
 ]
 verificacion = "uv run pytest tests/test_db_invariants.py"
@@ -212,7 +213,8 @@ ficheros = ["apps/conflicts/imports/**", "apps/conflicts/tests/imports/**"]
 verificacion = "uv run pytest apps/conflicts/tests/imports"
 
 # --------------------------------------------------------------------------- oleada 4
-# Las eliminatorias cruzan draw, asignación, boletas y web pública: un solo carril.
+# Las eliminatorias cruzan draw, asignación, boletas, clasificaciones y web pública: un carril
+# con todas esas apps. La valoración del feedback (009) solo toca la suya y va a la vez.
 
 [[oleada]]
 id = 4
@@ -225,5 +227,18 @@ id = "A"
 nombre = "Rondas eliminatorias, simulador de torneo completo y e2e de principio a fin"
 spec = "008"
 tareas = []
-ficheros = ["apps/**", "tests/**"]
+# Si el plan de la 008 pone el simulador en otra app, ajústalo aquí.
+ficheros = [
+    "apps/tournaments/**", "apps/draw/**", "apps/allocation/**", "apps/results/**",
+    "apps/standings/**", "apps/public/**",
+    "tests/e2e/elimination/**", "tests/e2e/full_tournament/**",
+]
 verificacion = "uv run poe check"
+
+[[oleada.carril]]
+id = "B"
+nombre = "Valoración del feedback y clasificación de jueces"
+spec = "009"
+tareas = []
+ficheros = ["apps/feedback/**", "tests/e2e/feedback/**"]
+verificacion = "uv run pytest apps/feedback"

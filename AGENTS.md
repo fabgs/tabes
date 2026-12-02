@@ -65,7 +65,7 @@ apps/<dominio>/  models.py · services/ · engine/ (algoritmos puros) · views.p
 templates/ static/ tests/e2e tests/load deploy/ docs/ specs/
 ```
 
-Apps: `core`, `tournaments`, `participants`, `conflicts`, `draw`, `allocation`, `results`, `standings`, `public` (+ `api`, `notifications` en fase 3).
+Apps: `core`, `tournaments`, `participants`, `conflicts`, `draw`, `allocation`, `results`, `standings`, `feedback`, `public` (+ `api`, `notifications` en fase 3).
 
 ## Convenciones
 

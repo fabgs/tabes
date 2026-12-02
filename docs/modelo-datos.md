@@ -14,8 +14,9 @@
 | M5 | **`round_id` desnormalizado** en `DebateTeam` y `DebateAdjudicator`. | Permite que PostgreSQL garantice "un equipo/juez como máximo una vez por ronda" con un `UNIQUE`. |
 | M6 | **Boletas versionadas e inmutables una vez confirmadas.** Corregir = nueva versión. | Trazabilidad ante reclamaciones; nunca se pierde un resultado. |
 | M7 | **Hojas de boleta** (`BallotSheet`): una por juez (voto individual) o una única (consenso). Resultados agregados en `TeamResult`/`SpeechScore` al confirmar. | Soporta ambos modos de panel sin ramas en las consultas de clasificación. |
+| M14 | **Dos modos de puntuación** (`scoring_mode`) sobre las mismas tablas: ítems de equipo (Académico de ADA) y puntos de orador (una nota por intervención). Cuál usa el BP de ADA está por definir. La puntuación del equipo en un debate se guarda siempre en `TeamResult.score`. | Las clasificaciones de equipos leen lo mismo en los dos modos; lo propio de cada modo (ítems, penalizaciones y nominaciones, o notas por intervención) va en columnas y tablas que el otro deja vacías. |
 | M8 | **Clasificaciones calculadas**, no almacenadas (solo boletas confirmadas). | Siempre coherentes; con 250 personas el cálculo es instantáneo. Se cachean en Valkey. |
-| M9 | **Configuración tipada** en columnas; listas (turnos, desempates, rúbrica) en `JSONB` validado por esquema. | Validación fuerte sin multiplicar tablas de configuración. |
+| M9 | **Configuración tipada** en columnas; listas (turnos, desempates, hoja de ítems, penalizaciones) en `JSONB` validado por esquema. | Validación fuerte sin multiplicar tablas de configuración. |
 | M10 | **Integridad en la base de datos**: `UNIQUE`, `CHECK` y `UNIQUE` parciales, no solo validación en Python. | El tab no puede quedar en estado imposible aunque haya un bug o dos personas editando a la vez. |
 | M11 | Claves `bigint` internas; **slugs** para URLs públicas; **tokens aleatorios** (≥128 bits) para enlaces privados. | Sin IDs secuenciales enumerables en lo público. |
 | M12 | **Bajas lógicas** (`status`) para equipos, jueces y salas con histórico. | Un equipo retirado conserva sus resultados. |
@@ -44,7 +45,8 @@ erDiagram
     TEAM ||--o{ SPEAKER : miembros
     PERSON ||--o{ SPEAKER : participa
     PERSON ||--o{ ADJUDICATOR : juzga
-    ROUND ||--o{ MOTION : mociones
+    TOURNAMENT ||--o{ MOTION : mociones
+    ROUND |o--o{ MOTION : "moción de la ronda"
     ROUND ||--o{ DEBATE : debates
     ROUND ||--o{ ROUND_AVAILABILITY : disponibles
     VENUE |o--o{ DEBATE : sala
@@ -58,6 +60,10 @@ erDiagram
     BALLOT_SHEET ||--o{ SHEET_SPEECH_SCORE : notas
     BALLOT ||--|{ TEAM_RESULT : agregado
     BALLOT ||--o{ SPEECH_SCORE : agregado
+    BALLOT ||--o{ BALLOT_PENALTY : penalizaciones
+    BALLOT ||--o{ BALLOT_NOMINATION : nominaciones
+    DEBATE ||--o{ FEEDBACK_SCORE : valoraciones
+    ADJUDICATOR ||--o{ FEEDBACK_SCORE : recibe
     ADJUDICATOR ||--o{ CONFLICT : tiene
     ROUND ||--o{ ROUND_BYE : byes
     TEAM ||--o{ ROUND_BYE : descansa
@@ -114,44 +120,59 @@ Datos mínimos a propósito (RGPD): nada de fecha de nacimiento, DNI ni teléfon
 | timezone | varchar | por defecto `Europe/Madrid` |
 | is_public | bool | si la web pública existe |
 | public_name_display | enum | `full`, `initials`, `hidden` (privacidad, menores) |
-| public_speaker_scores | enum | `never`, `after_tournament`, `live` |
+| public_scores | enum | `never`, `after_tournament`, `live`: cuándo se ven en público las puntuaciones detalladas (ítems y penalizaciones de cada equipo, o puntos de orador) |
+| motion_released_at | timestamptz null | publicación de la moción única del torneo (`motion_scope = tournament`) |
 
-**`FormatTemplate`** (por organización) y **`TournamentRules`** (1:1 con `Tournament`) comparten estos campos (modelo abstracto común):
+**`FormatTemplate`** (por organización) y **`TournamentRules`** (1:1 con `Tournament`) comparten estos campos (modelo abstracto común). Los valores de la columna "Académico" salen del reglamento del III Torneo Nacional (ver [glosario](glosario.md#formatos-de-ada)); ⚠ = por confirmar con ADA.
 
-| Campo | Tipo | Ejemplo Académico | Ejemplo BP |
+| Campo | Tipo | Plantilla Académico | Plantilla BP |
 |---|---|---|---|
 | teams_per_debate | smallint `CHECK IN (2,4)` | 2 | 4 |
 | side_labels | JSONB list[str] | `["A favor","En contra"]` | `["Cámara Alta a favor", …]` |
 | speech_slots | JSONB list[slot] | 12 turnos (ver glosario) | 8 turnos |
-| speakers_per_team_min / max | smallint | ⚠ / 5 | 2 / 2 |
-| score_min / score_max / score_step | decimal(5,2) | ⚠ | ⚠ (50 / 100 / 1) |
-| points_by_rank | JSONB list[int] | `[1,0]` | `[3,2,1,0]` |
-| draws_allowed / points_for_draw | bool / smallint | ⚠ | false |
-| winner_rule | enum | `by_totals` o `declared` | `by_totals` |
-| allow_low_point_win | bool | ⚠ | false |
-| ballot_mode | enum | `consensus` o `individual` ⚠ | `consensus` |
+| speakers_per_team_min / max | smallint | 2 / 5 | 2 / 2 |
+| speech_assignment | enum | `free` (una persona puede hacer varias intervenciones) | `one_per_speaker` |
+| min_distinct_speakers | smallint | 2 | 2 |
+| lineup | enum | `optional` ⚠ (`off`, `optional`, `required`): si la boleta recoge quién hizo cada intervención; con puntos de orador es siempre `required` | por definir |
+| iron_man_allowed | bool | — (solo con `one_per_speaker`) | por definir |
+| motion_scope | enum | `tournament` (la misma para todo el torneo) | `round` ⚠ |
+| scoring_mode | enum | `team_items` (`team_items` o `speaker_scores`) | por definir |
+| rubric | JSONB list[item] null | los 13 ítems de 0 a 5 (ver glosario) | por definir |
+| penalties | JSONB null | `{"warnings_per_minor": 2, "minor": 3, "serious": 5, "very_serious": "loss"}` | por definir |
+| best_speaker_points | JSONB list[int] null | `[3,2,1]` | por definir |
+| score_min / score_max / score_step | decimal(5,2) null | — (solo con `speaker_scores`) | por definir |
+| points_by_rank | JSONB list[int] | `[1,0]` | por definir |
+| draws_allowed / points_for_draw | bool / smallint | false | false |
+| winner_rule | enum | `declared` ⚠ (`by_totals` o `declared`) | por definir |
+| allow_low_point_win | bool | true ⚠ | por definir |
+| ballot_mode | enum | `consensus` (`consensus` o `individual`) | por definir |
 | individual_score_aggregation | enum | `mean_all`, `mean_majority` | — |
-| iron_man_allowed | bool | | |
-| rubric | JSONB list[criterion] null | ⚠ si ADA puntúa por criterios | null |
-| default_panel_size / trainees_allowed | smallint / bool | | |
-| pairing_method | enum | `slide`, `fold`, `random` | — |
-| pullup_rule | enum | `top`, `bottom`, `random`, `fewest_pullups` | idem |
-| avoid_same_institution | bool | | |
-| odd_team_policy | enum | `swing`, `bye` | `swing` |
+| default_panel_size / trainees_allowed | smallint / bool | 2 (mínimo del reglamento) / ⚠ | por definir |
+| silent_prelims | bool | true (las rondas preliminares se crean silenciosas) | por definir |
+| pairing_method | enum | ⚠ (`slide`, `fold`, `random`) | — |
+| pullup_rule | enum | ⚠ (`top`, `bottom`, `random`, `fewest_pullups`) | ⚠ |
+| avoid_same_institution | bool | ⚠ | ⚠ |
+| odd_team_policy | enum | ⚠ (`swing`, `bye`) | `swing` |
 | bye_points | smallint | ⚠ (solo con `bye`) | — |
 | adj_score_min / adj_score_max | decimal(4,2) | 1,0 / 5,0 ⚠ | idem |
 | bp_position_cost | enum | — | `squared`, `entropy` |
-| team_tiebreaks | JSONB list[str] | `["points","speaker_total","draw_strength"]` | `["points","speaker_total","firsts","seconds"]` |
-| speaker_tiebreaks | JSONB list[str] | `["total","average"]` | |
-| speaker_min_rounds | smallint | | |
+| team_tiebreaks | JSONB list[str] | `["wins","score_total","who_beat_whom","serious_faults","minor_faults","warnings"]` | por definir |
+| speaker_tiebreaks | JSONB list[str] | `["best_speaker_points","best_speech_nominations","team_progress"]` | por definir |
+| speaker_min_rounds | smallint | — (solo con `speaker_scores`) | por definir |
 | own_institution_conflict | bool | genera conflicto juez–su institución | |
 | prep_time_s, deliberation_s, feedback_s | int | 600 / 900 (cronómetro) | |
-| elim_side_rule | enum | `higher_seed_chooses`, `random`, `balanced` | idem |
-| elim_speaker_scores | bool | ⚠ | ⚠ |
-| elim_panel_size | smallint | 3 | 3 |
+| elim_side_rule | enum | `in_room` (sorteo en la sala; además `higher_seed_chooses`, `random`, `balanced`) | por definir |
+| elim_scoring | enum | `winner_only` ⚠ (`winner_only` o `full`) | por definir |
+| elim_panel_size | smallint | ⚠ | por definir |
+| feedback_score_min / feedback_score_max | smallint | 1 / 10 | idem |
 
-Esquema de `speech_slots`: `{order, side, label, duration_s, scored: bool, kind: "speech"|"questions"|"reply"}`.
-Esquema de `rubric`: `{key, label, min, max, weight}`.
+"Por definir" en la columna BP: ADA usa BP en otros torneos, pero su reglamento de BP no está disponible todavía (ver [glosario](glosario.md#british-parliament-bp-4-equipos)). Los campos admiten cualquiera de los dos modos de puntuación; los valores de la plantilla BP se fijarán cuando se conozcan y, hasta entonces, no se suponen.
+
+Esquema de `speech_slots`: `{order, side, label, duration_s, kind: "speech"|"questions"|"reply", scored: bool, featured: str|null}`. `scored` solo se usa con puntos de orador. `featured` es la clave de la intervención destacada (p. ej. `intro`, `rebuttal_1`, `rebuttal_2`, `conclusion`), la misma en el turno de cada posición; null si no se nomina a nadie por ese turno.
+Esquema de `rubric` (hoja de ítems): `{key, label, min, max, step}`.
+Esquema de `penalties`: `warnings_per_minor` (cuántos avisos equivalen a una falta leve; null = no se convierten), `minor` y `serious` (puntos que resta cada falta leve y grave) y `very_serious` (`loss` = pierde el debate).
+`best_speaker_points`: puntos de cada puesto de la nominación a mejor orador; su longitud es el número de nominados por debate.
+Coherencia que valida el servicio: con `team_items`, `rubric` no es null y `score_*` no se usa; con `speaker_scores`, `score_*` es obligatorio, `lineup = required` y `rubric`, `penalties` y `best_speaker_points` son null. `team_items` está especificado para 2 equipos por debate; usarlo con 4 se decidirá con el reglamento de BP.
 Las claves de desempate se validan contra la lista cerrada de claves de métrica del [glosario](glosario.md#métricas-de-clasificación); la spec 006 las calcula.
 
 **`Round`**
@@ -170,7 +191,7 @@ Las claves de desempate se validan contra la lista cerrada de claves de métrica
 | draw_released_at, motions_released_at, results_released_at | timestamptz null | publicación explícita |
 | version | int | bloqueo optimista |
 
-**`Motion`** — `round`, `seq`, `text`, `infoslide` null, `short_name` null. `UNIQUE(round, seq)`. Visible en público solo si `round.motions_released_at` no es null.
+**`Motion`** — `tournament`, `round` null, `seq`, `text`, `infoslide` null, `short_name` null. `round` null = moción única del torneo (`motion_scope = tournament`). `UNIQUE(round, seq)` y `UNIQUE(tournament, seq) WHERE round IS NULL`. Visible en público solo si `round.motions_released_at` (moción de ronda) o `tournament.motion_released_at` (moción del torneo) no es null.
 
 ### 3.3 Participantes
 
@@ -184,11 +205,11 @@ Las claves de desempate se validan contra la lista cerrada de claves de métrica
 | name, short_name | varchar | `UNIQUE(tournament, name)` |
 | code_name | varchar null | nombre en clave opcional |
 | is_swing | bool | no clasifica |
-| status | enum | `active`, `withdrawn` |
+| status | enum | `active`, `withdrawn`, `disqualified` |
 | seed | smallint null | sembrado opcional para ronda 1 |
 | needs_accessible_venue | bool | |
 
-**`Speaker`** — `tournament` (desnormalizado), `team`, `person`. `UNIQUE(tournament, person)` (una persona, un equipo por torneo). M2M `categories` → `SpeakerCategory`.
+**`Speaker`** — `tournament` (desnormalizado), `team`, `person`, `is_captain` bool. `UNIQUE(tournament, person)` (una persona, un equipo por torneo). `UNIQUE(team) WHERE is_captain` (un capitán por equipo). M2M `categories` → `SpeakerCategory`.
 
 **`SpeakerCategory`** — `tournament`, `name`, `slug`, `is_public`, `min_rounds` null. Ej.: "Noveles".
 
@@ -232,13 +253,14 @@ Un conflicto juez–institución equivale a conflicto con todos los equipos de e
 | importance | smallint | `CHECK BETWEEN -2 AND 2` |
 | warnings | JSONB | avisos calculados (revancha, misma institución, desequilibrio de posición) |
 | bracket_slot | smallint null | posición en el cuadro de eliminatorias (define quién se cruza después); `UNIQUE(round, bracket_slot)` |
+| sides_confirmed | bool | por defecto true. False cuando las posiciones se sortean en la sala (`elim_side_rule = in_room`): el draw se publica sin posiciones y se fijan al introducir el resultado |
 | result_status | enum | `none`, `draft`, `confirmed` (desnormalizado para listados) |
 | version | int | bloqueo optimista |
 
 **`DebateTeam`** — `debate`, `round` (desnorm.), `team`, `side` (smallint), `flags` JSONB (`pullup`, …).
-Restricciones: `UNIQUE(debate, side)`, `UNIQUE(round, team)`, `CHECK side BETWEEN 0 AND 3`.
+Restricciones: `UNIQUE(debate, side)`, `UNIQUE(round, team)`, `CHECK side BETWEEN 0 AND 3`. Mientras `debate.sides_confirmed` es false, `side` es provisional y no se muestra.
 
-**`DebateAdjudicator`** — `debate`, `round` (desnorm.), `adjudicator`, `role` (`chair`, `panellist`, `trainee`).
+**`DebateAdjudicator`** — `debate`, `round` (desnorm.), `adjudicator`, `role` (`chair` = juez principal, `panellist` = vocal, `trainee` = en prácticas).
 Restricciones: `UNIQUE(round, adjudicator)`, `UNIQUE(debate) WHERE role = 'chair'`.
 
 **`RoundBye`** — ronda sin rival para un equipo: bye por número impar en preliminares (spec 003) o pase directo en eliminatorias (spec 008). `round`, `team`, `reason` (`odd_teams`, `elim_seed`), `points` (smallint; los de `bye_points` en preliminares, 0 en eliminatorias). `UNIQUE(round, team)`.
@@ -260,15 +282,22 @@ Un bye no es un `Debate`: así la invariante "cada debate tiene exactamente `tea
 | confirmed_by, confirmed_at | FK User null, timestamptz null | |
 | discard_reason | text null | obligatorio al descartar una confirmada |
 
+`Ballot` lleva además `scoring` (`full`, `winner_only`): qué acta se usó, copiado de las reglas al crearla (`winner_only` en eliminatorias con `elim_scoring = winner_only`).
+
 **`BallotSheet`** — `ballot`, `adjudicator` null (null = consenso). `UNIQUE(ballot, adjudicator)`.
-**`SheetTeamResult`** — `sheet`, `debate_team`, `rank` (1 = mejor), `speaker_total`. `UNIQUE(sheet, debate_team)`, `UNIQUE(sheet, rank)` salvo empate permitido.
-**`SheetSpeechScore`** — `sheet`, `debate_team`, `slot_order`, `speaker`, `score` decimal(5,2), `criteria` JSONB null (rúbrica). `UNIQUE(sheet, debate_team, slot_order)`.
+**`SheetTeamResult`** — `sheet`, `debate_team`, `rank` (1 = mejor), `item_scores` JSONB null (`{clave del ítem: nota}`, solo con ítems de equipo), `score` decimal(6,2) null (suma de ítems o de puntos de orador; null en acta de solo ganador). `UNIQUE(sheet, debate_team)`, `UNIQUE(sheet, rank)`.
+**`SheetSpeechScore`** — `sheet`, `debate_team`, `slot_order`, `speaker`, `score` decimal(5,2). Solo con puntos de orador. `UNIQUE(sheet, debate_team, slot_order)`.
+
+Del debate entero, no de cada juez (las decide el panel):
+**`BallotPenalty`** — `ballot`, `debate_team`, `kind` (`warning`, `minor`, `serious`, `very_serious`), `speaker` null (a quién se le señaló), `note` null. Una fila por aviso o falta.
+**`BallotNomination`** — `ballot`, `kind` (`best_speaker`, `best_speech`), `rank` smallint null (puesto, solo `best_speaker`), `featured` varchar null (clave de la intervención destacada, solo `best_speech`), `speaker`, `points` smallint (los de `best_speaker_points`; 0 en `best_speech`). `UNIQUE(ballot, rank) WHERE kind = 'best_speaker'`, `UNIQUE(ballot, speaker) WHERE kind = 'best_speaker'`, `UNIQUE(ballot, featured) WHERE kind = 'best_speech'`.
+**`BallotLineup`** — quién hizo cada intervención cuando no hay puntos de orador (`lineup` activado): `ballot`, `debate_team`, `slot_order`, `speaker`. `UNIQUE(ballot, debate_team, slot_order)`.
 
 Agregados (se escriben al confirmar, en la misma transacción):
-**`TeamResult`** — `ballot`, `debate_team`, `rank`, `points`, `is_win`, `speaker_total`, `margin`, `votes_won`. `UNIQUE(ballot, debate_team)`.
-**`SpeechScore`** — `ballot`, `debate_team`, `slot_order`, `speaker`, `score`, `is_iron`. `UNIQUE(ballot, debate_team, slot_order)`.
+**`TeamResult`** — `ballot`, `debate_team`, `rank`, `points`, `is_win`, `item_total` null (puntuación de ítems), `penalty_total` (puntos restados), `score` null (puntuación global: ítems menos penalizaciones, o total de puntos de orador), `warnings`, `minor_faults`, `serious_faults`, `very_serious_faults` (recuentos tras convertir avisos en faltas leves), `margin` null, `votes_won`, `decided_by_jury` bool (el ganador no sale de las puntuaciones: empate o decisión contraria a ellas). `UNIQUE(ballot, debate_team)`.
+**`SpeechScore`** — `ballot`, `debate_team`, `slot_order`, `speaker`, `score`, `is_iron`. Solo con puntos de orador. `UNIQUE(ballot, debate_team, slot_order)`.
 
-Las clasificaciones solo leen `TeamResult`/`SpeechScore` de boletas `confirmed`.
+Las clasificaciones solo leen `TeamResult`, `SpeechScore` y `BallotNomination` de boletas `confirmed`.
 
 ### 3.8 Break
 
@@ -276,18 +305,23 @@ Las clasificaciones solo leen `TeamResult`/`SpeechScore` de boletas `confirmed`.
 **`TeamBreakEligibility`** — M2M `(category, team)`.
 **`BreakingTeam`** — `category`, `team`, `standing_rank`, `break_rank` null, `remark` enum null (`capped`, `ineligible`, `different_break`, `disqualified`, `withdrawn`, `manual`), `note`. `UNIQUE(category, team)`.
 
+### 3.9 Valoración del feedback
+
+**`FeedbackScore`** — nota que un equipo da al feedback de un juez de su debate (spec 009). `debate`, `team`, `adjudicator`, `score` smallint (dentro de `feedback_score_min`–`feedback_score_max`), `entered_by` FK User. `UNIQUE(debate, team, adjudicator)`.
+El servicio garantiza (y se prueba) que `team` debate en `debate` y que `adjudicator` está en su panel. La nota de cada juez por ronda y su media se calculan; no se almacenan (M8).
+
 ## 4. Fase 2 (tabulación ampliada)
 
 | Entidad | Campos clave | Para |
 |---|---|---|
 | `TournamentMembership` | user, tournament, role (`admin`, `tab`, `ca`, `adjudicator`) — `UNIQUE(user, tournament, role)` | Roles y permisos |
 | `Adjudicator.private_url_key`, `Team.private_url_key` | token único, revocable | Boletas electrónicas y feedback sin cuenta |
-| `FeedbackQuestion` | tournament, seq, text, type (`score`,`text`,`bool`,`choice`), required, from_teams, from_adjudicators, choices | Feedback |
-| `FeedbackSubmission` | debate, source_team null / source_adjudicator null, target_adjudicator, score, version, status | Feedback |
-| `FeedbackAnswer` | submission, question, value JSONB | Feedback |
+| `FeedbackQuestion` | tournament, seq, text, type (`score`,`text`,`bool`,`choice`), required, from_teams, from_adjudicators, choices | Feedback ampliado |
+| `FeedbackSubmission` | debate, source_team null / source_adjudicator null, target_adjudicator, score, version, status | Feedback ampliado: al aceptarse, la nota de un equipo escribe su `FeedbackScore` |
+| `FeedbackAnswer` | submission, question, value JSONB | Feedback ampliado |
 | `Tournament.feedback_weight` | peso del feedback en la nota del juez | Asignación |
 
-Las eliminatorias (`Round(stage=elim)` + `break_category` + `Debate.bracket_slot`) se adelantaron a la fase 1 (spec 008) porque el Nacional las necesita.
+Las eliminatorias (`Round(stage=elim)` + `break_category` + `Debate.bracket_slot`) se adelantaron a la fase 1 (spec 008) porque el Nacional las necesita. La valoración del feedback (`FeedbackScore`, spec 009) también, en su forma mínima: el Nacional da un premio al mejor juez.
 
 ## 5. Fase 3 (app de debatientes)
 
@@ -307,9 +341,12 @@ Las eliminatorias (`Round(stage=elim)` + `break_category` + `Debate.bracket_slot
 1. Un equipo juega como máximo un debate por ronda. (`UNIQUE(round, team)`)
 2. Un juez está como máximo en un debate por ronda. (`UNIQUE(round, adjudicator)`)
 3. Una posición por equipo y debate. (`UNIQUE(debate, side)`)
-4. Un único presidente por debate. (`UNIQUE(debate) WHERE role='chair'`)
+4. Un único juez principal por debate. (`UNIQUE(debate) WHERE role='chair'`)
 5. Una única boleta confirmada por debate. (`UNIQUE(debate) WHERE status='confirmed'`)
 6. Una sala como máximo en un debate por ronda. (`UNIQUE(round, venue)`)
 7. Una persona en un único equipo por torneo. (`UNIQUE(tournament, person)` en `Speaker`)
+8. Un capitán como máximo por equipo. (`UNIQUE(team) WHERE is_captain`)
+9. En una boleta, cada puesto de mejor orador y cada intervención destacada tienen un único nominado, y nadie ocupa dos puestos de mejor orador. (`UNIQUE` parciales de `BallotNomination`)
+10. Una valoración de feedback por equipo, juez y debate. (`UNIQUE(debate, team, adjudicator)`)
 
-Invariantes que garantiza el código (y se prueban): número de equipos por debate = `teams_per_debate`; un equipo con bye (`RoundBye`) no juega ningún debate en esa ronda; nota de juez dentro del rango de las reglas; puntuaciones dentro de rango y paso; coherencia ganador/totales según `winner_rule`; nada público sin `*_released_at`.
+Invariantes que garantiza el código (y se prueban): número de equipos por debate = `teams_per_debate`; un equipo con bye (`RoundBye`) no juega ningún debate en esa ronda; nota de juez dentro del rango de las reglas; ítems y puntos de orador dentro de rango y paso; puntuación global = ítems − penalizaciones, nunca menor que 0; coherencia ganador/puntuaciones según `winner_rule`; un equipo con falta muy grave pierde su debate; nominados y penalizados pertenecen a un equipo del debate; valoraciones de feedback solo de equipos del debate a jueces de su panel; nada público sin `*_released_at`.

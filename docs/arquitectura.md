@@ -71,8 +71,9 @@ tabes/
 │   ├── conflicts/          # Conflictos
 │   ├── draw/               # Debate, DebateTeam · engine/ (emparejamientos puros)
 │   ├── allocation/         # DebateAdjudicator · engine/ (asignación de jueces y salas)
-│   ├── results/            # Ballot, hojas, agregados, validación
-│   ├── standings/          # Métricas, desempates, break
+│   ├── results/            # Ballot, hojas, penalizaciones, nominaciones, agregados, validación
+│   ├── standings/          # Métricas, desempates, clasificaciones individuales, break
+│   ├── feedback/           # FeedbackScore: valoración del feedback y clasificación de jueces
 │   ├── public/             # Vistas públicas cacheadas, modo proyector
 │   ├── api/                # Fase 3: API REST para la app
 │   └── notifications/      # Fase 3: dispositivos, avisos, push
@@ -101,7 +102,7 @@ Detalle y criterios en las specs 003 y 004; aquí solo la estrategia.
 
 - **Emparejamiento 2 equipos (Académico)**: brackets por puntos; pull-ups según regla configurada; emparejamiento de coste mínimo sobre todo el campo (`networkx.min_weight_matching`) donde el coste penaliza diferencia de bracket, revanchas (muy alto), misma institución y desequilibrio de posiciones. Asignación de lado por historial de posiciones.
 - **Emparejamiento BP**: brackets por puntos en grupos de 4 con pull-ups; asignación simultánea de equipos a salas y posiciones con el método húngaro minimizando el coste de desequilibrio de posiciones (`squared` o `entropy`).
-- **Asignación de jueces**: ordenar debates por importancia; asignación húngara de presidentes (mejores notas a debates más importantes) con coste infinito para conflictos duros y penalización por "ya vio a este equipo"; después vocales y jueces en prácticas.
+- **Asignación de jueces**: ordenar debates por importancia; asignación húngara de jueces principales (mejores notas a debates más importantes) con coste infinito para conflictos duros y penalización por "ya vio a este equipo"; después vocales y jueces en prácticas.
 - **Salas**: asignación por prioridad de sala frente a importancia del debate, respetando accesibilidad.
 
 ## 6. Despliegue e infraestructura

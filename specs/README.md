@@ -40,7 +40,8 @@ El estado de cada spec se lleva en un solo sitio: la tabla §5 de [PLAN.md](../P
 | [006 Clasificaciones y break](006-clasificaciones-break/spec.md) | 1 |
 | [007 Publicación](007-publicacion/spec.md) | 1 |
 | [008 Rondas eliminatorias](008-eliminatorias/spec.md) | 1 |
-| 101 Boletas electrónicas · 102 Feedback · 104 Roles · 105 Exportación | Mejoras opcionales (por escribir) |
+| [009 Valoración del feedback y mejor juez](009-valoracion-feedback/spec.md) | 1 |
+| 101 Boletas electrónicas · 102 Feedback ampliado · 104 Roles · 105 Exportación | Mejoras opcionales (por escribir) |
 | 201 Cuentas de debatientes · 202 API para la app · 203 Notificaciones y horario | 3 (por escribir) |
 
 ## Comprobación automática

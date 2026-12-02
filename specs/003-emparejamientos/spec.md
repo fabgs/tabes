@@ -24,7 +24,7 @@ Miembro del equipo de tab.
 
 ### Generales
 - **RF-003-01** — Cuando el tab pida generar el draw de una ronda, el sistema deberá crear una propuesta con todos los equipos disponibles, cada uno exactamente una vez, en debates de `teams_per_debate` equipos.
-- **RF-003-02** — En la primera ronda, el sistema deberá emparejar al azar evitando, si es posible, equipos de la misma institución. Si hay sembrado (seed), deberá permitir usarlo.
+- **RF-003-02** — En la primera ronda, el sistema deberá emparejar por sorteo (al azar, con semilla) evitando, si es posible, equipos de la misma institución. Si hay sembrado (seed), deberá permitir usarlo. Deberá permitir también introducir a mano, debate a debate, un sorteo hecho fuera de la herramienta, con las mismas comprobaciones y avisos que un draw generado.
 - **RF-003-03** — En las rondas siguientes, el sistema deberá agrupar a los equipos por puntos de equipo acumulados (brackets) y emparejar dentro de cada bracket.
 - **RF-003-04** — Si un bracket no se puede completar, el sistema deberá subir equipos del bracket inmediatamente inferior (pull-up) según la regla configurada: el mejor, el peor, al azar o el que menos pull-ups lleve.
 - **RF-003-05** — El sistema deberá guardar la semilla usada; con la misma semilla y los mismos datos deberá generar exactamente el mismo draw.
@@ -42,14 +42,16 @@ Miembro del equipo de tab.
 - **RF-003-15** — Con política "bye", el sistema deberá dar el bye al equipo de menor clasificación que aún no lo haya recibido, y sumarle los puntos configurados.
 
 ### Formato BP
-- **RF-003-16** — El sistema deberá formar salas de 4 equipos por brackets de puntos (0–3 por ronda), completando con pull-ups cuando haga falta.
+- **RF-003-16** — El sistema deberá formar salas de 4 equipos por brackets de puntos de equipo, completando con pull-ups cuando haga falta.
 - **RF-003-17** — El sistema deberá asignar las posiciones (Cámara Alta a favor, Cámara Alta en contra, Cámara Baja a favor, Cámara Baja en contra) minimizando el desequilibrio acumulado de posiciones de cada equipo, según el coste configurado (`squared` o `entropy`), pudiendo mover equipos entre salas del mismo bracket para lograrlo.
 - **RF-003-18** — En BP no se evitan revanchas (es normal coincidir); sí se aplica la preferencia de no coincidir con la misma institución si está activa.
 
 ## 5. Reglas de negocio y validaciones
-- Puntos de equipo: los de `points_by_rank` del formato (Académico 1/0, BP 3/2/1/0) más, en su caso, los del bye.
-- Desde la ronda 2, los puntos acumulados de cada equipo salen de las boletas confirmadas (spec 005) y el orden dentro de cada bracket, de la clasificación (spec 006). El cálculo del draw los recibe ya calculados: se construye y se prueba con resultados simulados sin esperar a esas specs, pero generar la ronda 2 de un torneo real necesita que estén implementadas. La ronda 1 no las necesita.
-- Un bye no es un debate: se registra aparte, con sus puntos. El equipo no tiene rival, posición ni puntos de orador en esa ronda.
+- Puntos de equipo: los de la tabla de puntos por puesto del torneo (Académico 1/0; en BP, por definir) más, en su caso, los del bye. El emparejamiento no depende de cuáles sean: solo agrupa por puntos acumulados.
+- Desde la ronda 2, los puntos acumulados de cada equipo salen de las boletas confirmadas (spec 005) y el orden dentro de cada bracket, de la clasificación (spec 006), con los desempates del torneo (en Académico, la puntuación global acumulada y los siguientes). El cálculo del draw los recibe ya calculados: se construye y se prueba con resultados simulados sin esperar a esas specs, pero generar la ronda 2 de un torneo real necesita que estén implementadas. La ronda 1 no las necesita.
+- Un bye no es un debate: se registra aparte, con sus puntos. El equipo no tiene rival, posición ni puntuación en esa ronda.
+- Los equipos retirados y los descalificados no entran en el draw.
+- Un draw introducido a mano no se puede confirmar si falta algún equipo disponible o alguno aparece dos veces.
 - Los equipos comodín (swing) se emparejan pero no clasifican ni cuentan para el draw strength de sus rivales.
 - Prioridad de criterios en 2 equipos: (1) cada equipo una vez; (2) sin revanchas; (3) respetar brackets / mínimos pull-ups; (4) sin misma institución; (5) equilibrio de posiciones.
 - Ninguna restricción blanda impide generar un draw: si no se puede cumplir, se genera igualmente y se avisa.
@@ -66,6 +68,7 @@ Miembro del equipo de tab.
 - **AC-003-09** — Dado un draw, cuando intercambio dos equipos que provoca una revancha, entonces el aviso "revancha" aparece en ese debate al instante y se puede guardar igualmente.
 - **AC-003-10** — Dado un draw confirmado, cuando intercambio dos equipos, entonces el cambio queda en el log de auditoría con el estado anterior.
 - **AC-003-11** — Dado cualquier draw generado o editado, entonces nunca hay un equipo en dos debates de la misma ronda (garantizado por la BD).
+- **AC-003-12** — Dados 20 equipos y un sorteo de la ronda 1 hecho en la reunión previa, cuando introduzco a mano 9 de los 10 debates e intento confirmar, entonces no se confirma y se indica qué 2 equipos faltan por emparejar; al añadir el décimo debate, se confirma.
 
 ## 7. Casos límite
 - Ronda en la que todos los emparejamientos posibles sin revancha rompen brackets (final de torneo con pocos equipos): se prioriza no repetir y se avisa del salto de bracket.
@@ -83,11 +86,14 @@ Miembro del equipo de tab.
 - Emparejamientos para formatos de 3 equipos.
 
 ## 10. Preguntas abiertas
-- [ ] ¿Método preferido dentro del bracket en Académico (`slide` o `fold`)? — ADA
-- [ ] ¿Regla de pull-up que usa ADA? — ADA
+- [x] ¿Hay sembrado (cabezas de serie) en la ronda 1? — No en el Nacional: la ronda 1 se sortea en directo en la reunión previa (reglamento del III Torneo Nacional, art. 9). El sembrado queda como opción.
+- [ ] El sorteo de la ronda 1, ¿lo hace la herramienta en directo (proyectado) o se hace a mano y se teclea? La spec admite las dos formas. — ADA
+- [ ] El reglamento dice "sistema suizo" sin más detalle: ¿método dentro del grupo de equipos con las mismas victorias (`slide`, `fold` o al azar)? ¿Regla de pull-up? — ADA
+- [ ] ¿Se evita repetir rival? ¿Y enfrentar a dos equipos de la misma universidad? Supuesto: sí a las dos, siempre que se pueda. — ADA
 - [ ] ¿Swing o bye cuando sale número impar? ¿Cuántos puntos da un bye? Si hay bye, ¿cuenta como victoria en los desempates? — ADA
-- [ ] ¿Hay sembrado (cabezas de serie) en la ronda 1? — ADA
+- [ ] BP: los puntos por puesto y las reglas de emparejamiento de ADA están por definir (falta su reglamento de BP). Los requisitos de BP de esta spec siguen el uso habitual del formato y se revisarán con él. — ADA
 
 ## Historial
 - 2026-11-25 — creación.
 - 2026-12-02 — se aclara de dónde salen los puntos y el orden desde la ronda 2 (specs 005 y 006) y que un bye no es un debate.
+- 2026-12-02 — ajuste al reglamento del III Torneo Nacional: la ronda 1 es un sorteo que puede hacer la herramienta o introducirse a mano (RF-003-02, AC-003-12); los equipos descalificados no entran en el draw. No se fijan los puntos por puesto de BP (RF-003-16).
