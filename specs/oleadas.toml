@@ -1,0 +1,229 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Backlog de oleadas y carriles para desarrollar en paralelo. Explicación: docs/trabajo-paralelo.md
+#
+# ESTADO: PROPUESTA. No se puede lanzar ninguna oleada hasta que sus specs estén aprobadas y
+# tengan plan.md y tasks.md. Entonces se rellena `tareas` y se ajusta `ficheros` a cada plan.
+#
+# Reglas (las comprueba `python scripts/sdd_check.py lanes`):
+#   - dos carriles de la misma oleada no comparten ningún fichero;
+#   - ningún carril toca los ficheros de `integrador` (salvo que la oleada tenga un solo carril);
+#   - como mucho `max_carriles` por oleada;
+#   - una oleada solo se lanza con las de `requiere` en estado "fusionada".
+#
+# Campos de un carril:
+#   id            letra del carril dentro de la oleada
+#   nombre        qué hace, en una línea
+#   spec / specs  spec (o lista de specs) de la que salen sus tareas
+#   tareas        "T-01" si el carril es de una sola spec; "003/T-01" si es de varias
+#   ficheros      patrones de los ficheros que son SOLO suyos (`**` = cualquier subcarpeta)
+#   verificacion  comando que debe pasar antes de entregar el carril
+#
+# Solo el integrador edita este fichero.
+
+max_carriles = 4
+
+# Ficheros compartidos: solo los toca el integrador. Un carril que necesite un cambio aquí
+# lo pide en su informe ("peticiones al integrador").
+integrador = [
+    "config/**",
+    "apps/core/**",
+    "templates/**",
+    "static/**",
+    "deploy/**",
+    "docs/**",
+    "specs/**",
+    "scripts/**",
+    ".claude/**",
+    ".github/**",
+    ".githooks/**",
+    ".gitignore",
+    "pyproject.toml",
+    "uv.lock",
+    "manage.py",
+    "Dockerfile",
+    "docker-compose.yml",
+    "PLAN.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "NOTICE",
+    "LICENSE",
+]
+
+# --------------------------------------------------------------------------- oleada 0
+# La base. Un solo carril, porque todo lo demás se apoya en ella. Debe dejar creadas y
+# registradas las 9 apps vacías (con su `tests/`, `urls.py` incluido en config/urls.py y su
+# carpeta `locale/` propia) para que después cada carril sea dueño de carpetas enteras y
+# nadie tenga que tocar settings ni URLs.
+
+[[oleada]]
+id = 0
+estado = "pendiente"
+entrada = "Spec 000 aprobada, con plan.md y tasks.md."
+requiere = []
+
+[[oleada.carril]]
+id = "A"
+nombre = "Base de la plataforma completa"
+spec = "000"
+tareas = []
+ficheros = [
+    "config/**", "apps/**", "templates/**", "static/**", "tests/**", "deploy/**", "docs/**",
+    "specs/000-base-plataforma/**", ".github/workflows/**",
+    "pyproject.toml", "uv.lock", "manage.py", "Dockerfile", "docker-compose.yml", ".env.example",
+]
+verificacion = "uv run poe check"
+
+# --------------------------------------------------------------------------- oleada 1
+# Contratos y motores. El carril A crea TODOS los modelos, migraciones y factories del
+# docs/modelo-datos.md: con eso, los carriles de las oleadas 2 y 3 construyen sus servicios y
+# vistas sobre datos de prueba, sin esperar a la app anterior. Los motores son funciones puras
+# (dataclasses, sin ORM): no dependen de los modelos y pueden ir a la vez.
+
+[[oleada]]
+id = 1
+estado = "pendiente"
+entrada = "Oleada 0 fusionada. Specs 001 a 008 aprobadas, todas con plan.md y tasks.md, y docs/modelo-datos.md al día con esos planes."
+requiere = [0]
+
+[[oleada.carril]]
+id = "A"
+nombre = "Modelos, migraciones y factories de todas las apps"
+specs = ["001", "002", "003", "004", "005", "006", "007", "008"]
+tareas = []
+ficheros = [
+    "apps/tournaments/models.py", "apps/tournaments/migrations/**", "apps/tournaments/tests/factories.py",
+    "apps/participants/models.py", "apps/participants/migrations/**", "apps/participants/tests/factories.py",
+    "apps/conflicts/models.py", "apps/conflicts/migrations/**", "apps/conflicts/tests/factories.py",
+    "apps/draw/models.py", "apps/draw/migrations/**", "apps/draw/tests/factories.py",
+    "apps/allocation/models.py", "apps/allocation/migrations/**", "apps/allocation/tests/factories.py",
+    "apps/results/models.py", "apps/results/migrations/**", "apps/results/tests/factories.py",
+    "apps/standings/models.py", "apps/standings/migrations/**", "apps/standings/tests/factories.py",
+    "tests/test_db_invariants.py",
+]
+verificacion = "uv run pytest tests/test_db_invariants.py"
+
+[[oleada.carril]]
+id = "B"
+nombre = "Motor de emparejamientos (suizo Académico y BP)"
+spec = "003"
+tareas = []
+ficheros = ["apps/draw/engine/**", "apps/draw/tests/engine/**"]
+verificacion = "uv run pytest apps/draw/tests/engine"
+
+[[oleada.carril]]
+id = "C"
+nombre = "Motor de asignación de jueces y salas"
+spec = "004"
+tareas = []
+ficheros = ["apps/allocation/engine/**", "apps/allocation/tests/engine/**"]
+verificacion = "uv run pytest apps/allocation/tests/engine"
+
+[[oleada.carril]]
+id = "D"
+nombre = "Motor de clasificaciones, desempates y break"
+spec = "006"
+tareas = []
+ficheros = ["apps/standings/engine/**", "apps/standings/tests/engine/**"]
+verificacion = "uv run pytest apps/standings/tests/engine"
+
+# --------------------------------------------------------------------------- oleada 2
+# Servicios y pantallas que solo necesitan modelos y factories. Las boletas y las
+# clasificaciones van ANTES que el servicio de draw: el suizo de la ronda 2 en adelante
+# necesita puntos y clasificación reales (ver docs/trabajo-paralelo.md, "ciclo 003 ↔ 005/006").
+
+[[oleada]]
+id = 2
+estado = "pendiente"
+entrada = "Oleada 1 fusionada y `uv run poe check` en verde."
+requiere = [1]
+
+[[oleada.carril]]
+id = "A"
+nombre = "Gestión de datos e importación"
+spec = "001"
+tareas = []
+# Si el plan de la 001 pone el CRUD de rondas y mociones en apps/tournaments, añádelo aquí.
+ficheros = ["apps/participants/**", "tests/e2e/participants/**"]
+verificacion = "uv run pytest apps/participants"
+
+[[oleada.carril]]
+id = "B"
+nombre = "Conflictos (sin la importación, que reutiliza la de la 001 y va en la oleada 3)"
+spec = "002"
+tareas = []
+ficheros = ["apps/conflicts/**", "tests/e2e/conflicts/**"]
+verificacion = "uv run pytest apps/conflicts"
+
+[[oleada.carril]]
+id = "C"
+nombre = "Boletas: validación, confirmación y correcciones"
+spec = "005"
+tareas = []
+ficheros = ["apps/results/**", "tests/e2e/results/**"]
+verificacion = "uv run pytest apps/results"
+
+[[oleada.carril]]
+id = "D"
+nombre = "Clasificaciones y break: servicio y pantallas del tab"
+spec = "006"
+tareas = []
+ficheros = ["apps/standings/**", "tests/e2e/standings/**"]
+verificacion = "uv run pytest apps/standings"
+
+# --------------------------------------------------------------------------- oleada 3
+
+[[oleada]]
+id = 3
+estado = "pendiente"
+entrada = "Oleada 2 fusionada y `uv run poe check` en verde."
+requiere = [2]
+
+[[oleada.carril]]
+id = "A"
+nombre = "Draw: generación con resultados reales, edición y confirmación"
+spec = "003"
+tareas = []
+ficheros = ["apps/draw/**", "tests/e2e/draw/**"]
+verificacion = "uv run pytest apps/draw"
+
+[[oleada.carril]]
+id = "B"
+nombre = "Asignación de jueces y salas: servicio y tablero"
+spec = "004"
+tareas = []
+ficheros = ["apps/allocation/**", "tests/e2e/allocation/**"]
+verificacion = "uv run pytest apps/allocation"
+
+[[oleada.carril]]
+id = "C"
+nombre = "Web pública, modo proyector y prueba de carga"
+spec = "007"
+tareas = []
+ficheros = ["apps/public/**", "tests/e2e/public/**", "tests/load/**"]
+verificacion = "uv run pytest apps/public"
+
+[[oleada.carril]]
+id = "D"
+nombre = "Importación de conflictos"
+spec = "002"
+tareas = []
+ficheros = ["apps/conflicts/imports/**", "apps/conflicts/tests/imports/**"]
+verificacion = "uv run pytest apps/conflicts/tests/imports"
+
+# --------------------------------------------------------------------------- oleada 4
+# Las eliminatorias cruzan draw, asignación, boletas y web pública: un solo carril.
+
+[[oleada]]
+id = 4
+estado = "pendiente"
+entrada = "Oleada 3 fusionada y `uv run poe check` en verde."
+requiere = [3]
+
+[[oleada.carril]]
+id = "A"
+nombre = "Rondas eliminatorias, simulador de torneo completo y e2e de principio a fin"
+spec = "008"
+tareas = []
+ficheros = ["apps/**", "tests/**"]
+verificacion = "uv run poe check"

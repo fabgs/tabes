@@ -3,7 +3,7 @@
 Plataforma de tabulación de debate en marca blanca. Primer cliente: Asociación de Debate de Alicante (ADA).
 
 Hoja de ruta del proyecto. Se actualiza al cerrar cada spec o hito.
-Última actualización: 2026-11-25 · Estado global: **planificación**
+Última actualización: 2026-12-02 · Estado global: **planificación**
 
 ## 1. Visión
 La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Nacional anual**, con una herramienta propia en español adaptada a sus formatos (**Académico** y **British Parliament**), que:
@@ -20,6 +20,8 @@ La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Na
 | **1 — Tabulación** | Specs 000–008: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas, clasificaciones y break, web pública y **rondas eliminatorias**. | ~4 semanas + 1 semana de simulacro |
 | **Mejoras opcionales** | Specs 101, 102, 104, 105: boletas electrónicas, feedback a jueces, roles y permisos, exportación PDF/Excel. | ~1 semana |
 | **2 — App de debatientes** | Specs 201–203 (backend) + app iOS/Android (Expo): cuentas, mi ronda, horario en vivo, avisos push, resultados, cronómetro. Publicación en tiendas. | ~4 semanas + beta + trámites de tiendas (3–6 semanas, en paralelo) |
+
+En las specs y en la documentación técnica estas partes se llaman **fases**: Parte 1 = fase 1 (specs 000–099), Mejoras opcionales = fase 2 (specs 100–199) y Parte 2 = fase 3 (specs 200–299).
 
 ## 3. Calendario (relativo al Nacional = N)
 
@@ -47,6 +49,8 @@ Inicio más tarde posible: **N − 14/16 semanas** con app; **N − 8 semanas** 
 | H1 | 1–2 | 000, 001, 002, 003: base, formatos, datos, importación, conflictos, emparejamientos. | Importar el último Nacional (anonimizado) y generar draws. |
 | H2 | 3–4 | 004, 005, 006, 007, 008: jueces y salas, boletas, clasificaciones, break, web pública, eliminatorias. | Torneo simulado completo hasta la final. |
 | H3 | 5 | Simulacro con socios, ajustes, manual y formación del tab. | Acta de aceptación. |
+
+Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py waves`), así que el desarrollo en paralelo se organiza por capas dentro de cada spec, en oleadas y carriles: ver [docs/trabajo-paralelo.md](docs/trabajo-paralelo.md) y [specs/oleadas.toml](specs/oleadas.toml).
 
 ## 5. Estado de las specs
 
@@ -96,6 +100,15 @@ Inicio más tarde posible: **N − 14/16 semanas** con app; **N − 8 semanas** 
 13. ¿Participan menores? ¿Menores de 14?
 14. Hoja de inscripción del último Nacional (anonimizada) y si recogen conflictos.
 15. Dominio o subdominio; persona de contacto.
+
+**Detalle (preguntas abiertas de cada spec que faltaban aquí)**
+16. Logo en alta resolución (claro y oscuro), colores corporativos y nombre visible. (000)
+17. Escala de la nota de los jueces (1–5, 1–10…). (001)
+18. Si hay bye, cuántos puntos da. (003)
+19. ¿Las salas tienen prioridad (mejores aulas) o da igual? (004)
+20. ¿Doble control obligatorio al confirmar boletas? ¿Cuántos puntos se dan por incomparecencia? (005)
+21. Categorías de oradores y límite de equipos por institución en el break. (006)
+22. ¿Las mociones se publican en la web al anunciarse o al final? ¿Las puntuaciones de orador se ven en directo o solo al final? (007)
 
 ## 8. Riesgos
 

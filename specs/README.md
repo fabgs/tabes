@@ -18,7 +18,8 @@ Cada funcionalidad tiene su carpeta `specs/NNN-slug/` con tres documentos:
 
 ## Convenciones
 
-- Numeración de 3 cifras; 000–099 fase 1, 100–199 fase 2, 200–299 fase 3 (API y backend de la app).
+- Numeración de 3 cifras; 000–099 fase 1, 100–199 fase 2, 200–299 fase 3 (API y backend de la app). En [PLAN.md](../PLAN.md) §2 se llaman "Parte 1", "Mejoras opcionales" y "Parte 2".
+- "Depende de" lista las specs que esta usa directamente. Una spec no pasa a `aprobada` si alguna de las que depende sigue en `borrador`.
 - IDs estables: `RF-NNN-xx` (requisitos), `AC-NNN-xx` (criterios de aceptación). Los tests los citan.
 - Requisitos en formato **EARS**: "Cuando <evento>, el sistema deberá…", "Si <condición>, el sistema deberá…", "El sistema deberá…".
 - Criterios de aceptación en **Dado / Cuando / Entonces**, con datos concretos y verificables.
@@ -26,7 +27,7 @@ Cada funcionalidad tiene su carpeta `specs/NNN-slug/` con tres documentos:
 
 ## Índice
 
-El estado de cada spec se lleva en un solo sitio: la tabla §6 de [PLAN.md](../PLAN.md).
+El estado de cada spec se lleva en un solo sitio: la tabla §5 de [PLAN.md](../PLAN.md).
 
 | Spec | Fase |
 |---|---|
@@ -41,5 +42,9 @@ El estado de cada spec se lleva en un solo sitio: la tabla §6 de [PLAN.md](../P
 | [008 Rondas eliminatorias](008-eliminatorias/spec.md) | 1 |
 | 101 Boletas electrónicas · 102 Feedback · 104 Roles · 105 Exportación | Mejoras opcionales (por escribir) |
 | 201 Cuentas de debatientes · 202 API para la app · 203 Notificaciones y horario | 3 (por escribir) |
+
+## Comprobación automática
+
+`python scripts/sdd_check.py specs` revisa cabeceras, dependencias (existen, sin ciclos), IDs `RF-`/`AC-` (únicos y bien citados), que el estado coincide con PLAN.md, que el índice enlaza todas las specs y que cada `tasks.md` cubre todos los AC. `python scripts/sdd_check.py waves` muestra qué specs pueden ir en paralelo. El reparto en oleadas y carriles está en [oleadas.toml](oleadas.toml) y se explica en [docs/trabajo-paralelo.md](../docs/trabajo-paralelo.md).
 
 Las specs de la app móvil (pantallas) viven en el repositorio `tabes-app`; ver [docs/app-movil.md](../docs/app-movil.md).

@@ -67,5 +67,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Claude Code (ajustes locales)
+# Claude Code (ajustes locales y worktrees de los carriles)
 .claude/settings.local.json
+.claude/worktrees/

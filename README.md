@@ -23,7 +23,8 @@ Primer cliente: **Asociación de Debate de Alicante (ADA)**.
 | [docs/glosario.md](docs/glosario.md) | Vocabulario del dominio y formatos de ADA |
 | [docs/app-movil.md](docs/app-movil.md) | App de debatientes, notificaciones y publicación en tiendas |
 | [specs/](specs/) | Especificaciones por funcionalidad (spec → plan → tasks) |
-| [.claude/commands/](.claude/commands/) | Comandos `/sdd-spec`, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement`, `/sdd-verify` |
+| [docs/trabajo-paralelo.md](docs/trabajo-paralelo.md) | Cómo trabajan varios agentes a la vez: oleadas, carriles, controles e integración |
+| [.claude/commands/](.claude/commands/) | Comandos `/sdd-spec`, `/sdd-plan`, `/sdd-tasks`, `/sdd-implement`, `/sdd-verify`, `/sdd-wave` |
 
 ## Primeros pasos tras clonar (obligatorio)
 

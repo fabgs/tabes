@@ -53,6 +53,7 @@ Python 3.13 · Django 5.2 LTS · PostgreSQL 17 · Redis · HTMX 2 + Alpine.js 3 
 | Lint y formato | `uv run ruff check --fix . && uv run ruff format .` |
 | Tipos | `uv run mypy apps` |
 | **Todo antes de terminar una tarea** | `uv run poe check` |
+| Coherencia de specs, oleadas y carriles (ya existe) | `python scripts/sdd_check.py specs` · `waves` · `lanes` · `lane` · `ac` |
 | Simular un torneo completo | `uv run manage.py simulate_tournament --format academico --teams 20 --rounds 5 --seed 1` |
 | Datos de demo | `uv run manage.py load_demo` |
 
@@ -77,9 +78,20 @@ Apps: `core`, `tournaments`, `participants`, `conflicts`, `draw`, `allocation`, 
 - **Frontend**: HTMX para peticiones parciales, Alpine para estado local, SortableJS para arrastrar y soltar. Sin frameworks SPA. Toda interacción de arrastrar tiene alternativa con teclado y con clics sueltos.
 - **Accesibilidad**: WCAG 2.2 AA ([constitución](docs/constitucion.md), principio XIII). HTML semántico y elementos nativos antes que ARIA; nada depende solo del color; todo se usa con teclado y con el foco visible; cada fragmento HTMX anuncia el cambio (`aria-live`) y deja el foco en un sitio lógico; contraste comprobado también con los colores de cada organización.
 - **Tests**: pytest + factory_boy; Hypothesis en motores; nombres `test_<comportamiento_esperado>`; nada de tests que dependan del orden o de la hora real.
-- **Dependencias**: no añadas paquetes sin ADR en `docs/arquitectura.md`. Comprueba la licencia de cada paquete: en la web, compatible con AGPL-3.0 (MIT, BSD, Apache-2.0, ISC, PSF, LGPL, GPL-3.0); nada privativo, GPL-2.0-only ni SSPL.
+- **Dependencias**: no añadas paquetes sin ADR en `docs/arquitectura.md`. Comprueba la licencia de cada paquete: en la web, compatible con AGPL-3.0 (MIT, BSD, Apache-2.0, ISC, PSF, LGPL, GPL-3.0, AGPL-3.0); nada privativo, GPL-2.0-only ni SSPL.
 - **Cabecera de licencia**: todo fichero de código nuevo empieza con `# SPDX-License-Identifier: AGPL-3.0-or-later` (o el comentario equivalente del lenguaje).
 - **Ramas**: `NNN-slug-de-la-spec`. Commits estilo Conventional Commits: `feat(draw): ...`, `fix(results): ...`.
+
+## Trabajo en paralelo (oleadas y carriles)
+
+Varios agentes pueden implementar a la vez si se cumplen estas reglas. Detalle en [docs/trabajo-paralelo.md](docs/trabajo-paralelo.md); reparto en [specs/oleadas.toml](specs/oleadas.toml).
+
+1. **Cada carril es dueño de ficheros enteros.** Un carril solo toca los ficheros que tiene asignados en `specs/oleadas.toml`. Dos carriles de la misma oleada nunca comparten un fichero.
+2. **Los ficheros compartidos son del integrador**: `config/`, `pyproject.toml`, `uv.lock`, plantillas base, `docs/`, `PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.github/`, `scripts/` y `specs/oleadas.toml`. Si un carril necesita un cambio ahí, lo pide en su informe; no lo hace.
+3. **Oleadas con condición de entrada.** Como mucho 4 carriles a la vez. Una oleada no empieza hasta que la anterior está fusionada y `uv run poe check` pasa.
+4. **Un único integrador.** Los carriles hacen commits solo en la rama de su worktree. Nunca fusionan, nunca hacen push y nunca tocan `main`. Fusiona el integrador, que vuelve a pasar todos los controles después de cada fusión.
+5. **Los controles solo pueden mejorar.** El proyecto empieza limpio, así que el número de fallos permitidos es cero y se queda en cero: `uv run poe check`, `python scripts/sdd_check.py specs`, `python scripts/sdd_check.py ac --base main` (ningún AC pierde su test) y `python scripts/check_leaks.py`.
+6. **Una persona aprueba** cada spec, el lanzamiento de cada oleada, el push y el paso a producción.
 
 ## Invariantes del dominio (no las rompas nunca)
 
