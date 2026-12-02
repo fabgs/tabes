@@ -17,8 +17,8 @@ La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Na
 
 | Parte | Contenido | Desarrollo (con IA) |
 |---|---|---|
-| **1 — Tabulación** | Specs 000–010: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas (hoja de ítems, faltas y nominaciones en Académico; solo puestos en BP, con puntos de orador opcionales), clasificaciones, premios individuales y break, web pública, **rondas eliminatorias**, valoración del feedback (mejor juez) y estadísticas de uso sin datos personales. | ~4 semanas + 1 semana de simulacro |
-| **Mejoras opcionales** | Specs 101, 102, 104, 105: boletas electrónicas (el juez rellena el acta en su móvil), valoración de jueces desde el móvil de cada equipo, roles y permisos, exportación PDF/Excel. | ~1 semana |
+| **1 — Tabulación** | Specs 000–012: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas (hoja de ítems, faltas y nominaciones en Académico; solo puestos en BP, con puntos de orador opcionales), clasificaciones, premios individuales y break, web pública, **rondas eliminatorias**, valoración del feedback (mejor juez), estadísticas de uso sin datos personales y **enlaces privados** para que el juez rellene el acta y cada equipo valore a sus jueces desde el móvil. | ~4 semanas + 1 semana de simulacro |
+| **Mejoras opcionales** | Specs 104, 105: roles y permisos, exportación PDF/Excel. | ~1 semana |
 | **2 — App de debatientes** | Specs 201–203 (backend) + app iOS/Android (Expo): cuentas, mi ronda, horario en vivo, avisos push, resultados, cronómetro. Publicación en tiendas. | ~4 semanas + beta + trámites de tiendas (3–6 semanas, en paralelo) |
 
 En las specs y en la documentación técnica estas partes se llaman **fases**: Parte 1 = fase 1 (specs 000–099), Mejoras opcionales = fase 2 (specs 100–199) y Parte 2 = fase 3 (specs 200–299).
@@ -28,7 +28,7 @@ En las specs y en la documentación técnica estas partes se llaman **fases**: P
 | Cuándo | Qué |
 |---|---|
 | Antes de empezar | Reunión con ADA: respuestas a §7, actas en papel, formularios de inscripción, fecha del Nacional. Aprobación en junta. |
-| Semana 0 | Specs 000–010 aprobadas. Si hay app: ADA empieza el D-U-N-S y las cuentas de Apple y Google **ya**. |
+| Semana 0 | Specs 000–012 aprobadas. Si hay app: ADA empieza el D-U-N-S y las cuentas de Apple y Google **ya**. |
 | Semanas 1–4 | Parte 1. Demo a las 2 semanas (importación + emparejamientos) y a las 4 (torneo simulado completo). |
 | Semana 5 | Mejoras opcionales + **simulacro de torneo con socios** (todos los flujos, móviles reales). |
 | Semanas 6–9 | App (si se contrata). |
@@ -49,7 +49,7 @@ Referencia: el III Nacional fue el 6 y 7 de marzo de 2026. Si el IV repite fecha
 |---|---|---|---|
 | H0 | 0 | Specs aprobadas, repo + CI, servidor de pruebas con HTTPS y copias. | Entorno online vacío. |
 | H1 | 1–2 | 000, 001, 002, 003: base, formatos, datos, importación, conflictos, emparejamientos. | Importar el último Nacional (anonimizado) y generar draws: la ronda 1 con los datos importados y las siguientes con resultados simulados. |
-| H2 | 3–4 | 004, 005, 006, 007, 008, 009, 010: jueces y salas, boletas, clasificaciones, break, web pública, eliminatorias, mejor juez, estadísticas de uso. | Torneo simulado completo hasta la final, con premios individuales. |
+| H2 | 3–4 | 004, 005, 006, 007, 008, 009, 010, 011, 012: jueces y salas, boletas, clasificaciones, break, web pública, eliminatorias, mejor juez, estadísticas de uso, acta y valoración de jueces desde el móvil. | Torneo simulado completo hasta la final, con premios individuales. |
 | H3 | 5 | Simulacro con socios, ajustes, manual y formación del tab. | Acta de aceptación. |
 
 Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py waves`), así que el desarrollo en paralelo se organiza por capas dentro de cada spec, en oleadas y carriles: ver [docs/trabajo-paralelo.md](docs/trabajo-paralelo.md) y [specs/oleadas.toml](specs/oleadas.toml).
@@ -69,8 +69,8 @@ Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py wa
 | 008 Rondas eliminatorias | 1 | borrador |
 | 009 Valoración del feedback y mejor juez | 1 | borrador |
 | 010 Estadísticas de uso | 1 | borrador |
-| 101 Boletas electrónicas | Mejoras | borrador |
-| 102 Valoración de jueces desde el móvil | Mejoras | borrador |
+| 011 Boletas electrónicas | 1 | borrador |
+| 012 Valoración de jueces desde el móvil | 1 | borrador |
 | 104 Roles · 105 Exportación | Mejoras | por escribir |
 | 201 Cuentas · 202 API · 203 Notificaciones y horario | 2 | por escribir |
 
@@ -83,6 +83,7 @@ Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py wa
 - [ ] Draw imprimible y exportación del torneo preparados como plan B en papel.
 - [ ] Wi-Fi de la sede comprobada; móvil con datos como respaldo para el tab.
 - [ ] Congelar cambios de código desde N − 3 semanas salvo correcciones.
+- [ ] Cada persona del tab con su cuenta propia probada (y su segundo factor, si lo activa). Enlaces privados repartidos de uno en uno (correo o recorte), nunca en una hoja común; códigos de los jueces entregados en mano.
 - [ ] [Guía de incidencias](docs/incidencias.md) leída por el equipo de tab; responsable de tab y guardia técnica decididos; vuelta a la versión anterior y despliegue sin GitHub ensayados.
 
 ## 7. Reglas de ADA: lo que ya se sabe y lo que falta
@@ -129,7 +130,7 @@ Las specs están escritas sobre el **reglamento del III Torneo Nacional** (6 y 7
 
 **Emparejamiento y jueces** (specs 003 y 004)
 11. "Sistema suizo" sin más detalle: método dentro del grupo con las mismas victorias, regla de pull-up, ¿se evita repetir rival y enfrentar a la misma universidad?
-12. El sorteo de la ronda 1, ¿lo hace la herramienta o se teclea?
+12. El sorteo de la ronda 1 se hace con la ruleta de la herramienta: ¿el primero que sale va a favor y el segundo en contra? ¿Se aparta a los equipos de la misma universidad?
 13. Número impar de equipos: ¿equipo comodín o bye? Si hay bye, ¿cuenta como victoria y con qué puntuación?
 14. ¿Siempre 2 jueces en clasificatoria? ¿Cuántos en eliminatorias? ¿Cómo se elige al juez principal? ¿Tienen a los jueces ordenados por nivel (escala)? ¿Jueces en prácticas?
 15. ¿Las salas tienen prioridad (mejores aulas) o da igual?
@@ -155,6 +156,7 @@ Las specs están escritas sobre el **reglamento del III Torneo Nacional** (6 y 7
 |---|---|---|---|
 | El Nacional es la única prueba real del año: un fallo se ve mucho | Media | Alto | Simulacro con socios, prueba de carga, plan B en papel, copias cada hora, soporte en directo. |
 | El reglamento del IV Nacional cambia respecto al III, o deja huecos (§7.2) | Media | Medio | Specs escritas sobre el reglamento del III; resolver §7.2 antes de empezar; reglas configurables por torneo. |
+| Las boletas electrónicas se estrenan en un Nacional (red de la sede, jueces que no las conocen) | Media | Alto | Se activan por torneo y el papel vale siempre: quien no use el móvil entrega su acta y el tab la teclea. Se prueban en el simulacro con socios. |
 | Calendario ajustado respecto al Nacional | Media | Alto | Empezar con margen (§3); si no llega, priorizar tabulación y dejar la app para el año siguiente. |
 | Trámites de tiendas lentos (D-U-N-S, verificación) | Media | Medio | Iniciarlos en la semana 0; cuentas a nombre de ADA. |
 | Algoritmo de emparejamiento BP más complejo de lo previsto | Media | Medio | Specs con propiedades verificables, Hypothesis y simulador. |
@@ -165,7 +167,7 @@ Las specs están escritas sobre el **reglamento del III Torneo Nacional** (6 y 7
 ## 9. Próximos pasos
 1. Presentar el proyecto a la junta de ADA.
 2. Reunión para responder a §7 y conseguir boletas, hoja de inscripción y la fecha del Nacional.
-3. Actualizar las specs 000–010 con las respuestas y pasarlas a "en revisión".
+3. Actualizar las specs 000–012 con las respuestas y pasarlas a "en revisión".
 4. Crear el esqueleto (spec 000) tras la aprobación. El repositorio ya existe y es público. Protecciones:
    - [x] `git config core.hooksPath .githooks` y `user.email` con el email anónimo de GitHub (repetir en cada clon nuevo);
    - [x] primer push con `python scripts/check_leaks.py --tree` limpio;

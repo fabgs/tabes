@@ -55,9 +55,8 @@ Exige que las specs de la oleada estén aprobadas y tengan plan y tareas, y que 
 ## 6. Orden previsto en este proyecto
 
 1. **Spec 000** (oleada 0, un solo carril): aprobar, `/sdd-plan 000`, `/sdd-tasks 000`, `/sdd-implement 000`, `/sdd-verify 000`, PR.
-2. **Specs 001 a 010**: aprobarlas y, para cada una, `/sdd-plan` y `/sdd-tasks`.
-3. **Oleadas 1 a 4**: `/sdd-wave 1`, PR y fusión; después la 2, la 3 y la 4.
-4. **Specs 101 y 102** (mejoras opcionales): no están en ninguna oleada; cada una con `/sdd-implement`.
+2. **Specs 001 a 012**: aprobarlas y, para cada una, `/sdd-plan` y `/sdd-tasks`.
+3. **Oleadas 1 a 5**: `/sdd-wave 1`, PR y fusión; después la 2, la 3, la 4 y la 5.
 
 El estado de cada spec está en la tabla §5 de [PLAN.md](../PLAN.md).
 

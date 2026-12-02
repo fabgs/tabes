@@ -34,7 +34,8 @@ Por specs completas no hay nada que paralelizar: dependen unas de otras en caden
 
 ```
 000 → 001 → 002 → 003 → 004 → 005 → 006 → 007 → 008
-                        └──→ 009          └──→ 010
+                        │     └──→ 011    └──→ 010
+                        └──→ 009 → 012
 ```
 
 (`python scripts/sdd_check.py waves` lo calcula a partir del campo "Depende de" de cada spec.)
@@ -60,14 +61,15 @@ Es una propuesta: se confirma al aprobar las specs y se ajusta cuando existan lo
 | Oleada | Carriles en paralelo | Entrada |
 |---|---|---|
 | **0** | A · Spec 000 completa | 000 aprobada con plan y tareas |
-| **1** | A · Modelos, migraciones y factories de todas las apps · B · Motor de draw (003) · C · Motor de asignación (004) · D · Motor de clasificación y break (006) | Oleada 0 fusionada; specs 001–010 aprobadas, todas con plan y tareas |
+| **1** | A · Modelos, migraciones y factories de todas las apps · B · Motor de draw (003) · C · Motor de asignación (004) · D · Motor de clasificación y break (006) | Oleada 0 fusionada; specs 001–012 aprobadas, todas con plan y tareas |
 | **2** | A · Datos e importación (001) · B · Conflictos (002) · C · Boletas (005) · D · Clasificaciones y break: servicio y pantallas (006) | Oleada 1 fusionada |
 | **3** | A · Draw: servicio y edición (003) · B · Asignación: servicio y tablero (004) · C · Web pública (007) · D · Importación de conflictos (002) | Oleada 2 fusionada |
-| **4** | A · Eliminatorias (008), simulador y e2e de torneo completo · B · Valoración del feedback y mejor juez (009) · C · Estadísticas de uso (010) | Oleada 3 fusionada |
+| **4** | A · Eliminatorias (008), simulador y e2e de torneo completo · B · Valoración del feedback y mejor juez (009) · C · Estadísticas de uso (010) · D · Enlaces privados de jueces y equipos (011 y 012) | Oleada 3 fusionada |
+| **5** | A · Boletas electrónicas (011) · B · Valoración de jueces desde el móvil (012) | Oleada 4 fusionada |
 
-Cinco oleadas en vez de once specs casi en fila, con tres de ellas a 4 carriles. Lo que exige a cambio:
+Seis oleadas en vez de trece specs casi en fila, con cuatro de ellas a 4 carriles. Lo que exige a cambio:
 
-- **Todas las specs aprobadas y todos los planes escritos antes de la oleada 1**, porque el carril de modelos implementa el esquema de las diez. Coincide con el calendario de [PLAN.md](../PLAN.md) ("Semana 0: specs 000–010 aprobadas").
+- **Todas las specs aprobadas y todos los planes escritos antes de la oleada 1**, porque el carril de modelos implementa el esquema de las doce. Coincide con el calendario de [PLAN.md](../PLAN.md) ("Semana 0: specs 000–012 aprobadas").
 - **Interfaces entre apps fijadas en los planes** (apartado "Reparto para trabajo en paralelo" de la plantilla): firmas de los servicios que otra app llama y dataclasses de los motores. En la oleada 3, draw y asignación usan la consulta de conflictos de la 002, que ya está fusionada.
 - Si un carril descubre que un modelo de la oleada 1 necesita un cambio, lo hace en su propia app (es dueño de `apps/<app>/` entera, con una migración nueva) o lo pide al integrador si es de otra.
 
@@ -77,7 +79,7 @@ Si se prefiere no adelantar los modelos, la alternativa es el orden de la cadena
 
 Es el equivalente a "trocear el código para que cada carril sea dueño de ficheros enteros". El plan de la spec 000 debería incluir:
 
-- Las 11 apps creadas y registradas (`INSTALLED_APPS`, `config/urls.py` con el `include` de cada una, `tests/__init__.py`), aunque estén vacías. Así ningún carril posterior toca `config/`.
+- Las 12 apps creadas y registradas (`INSTALLED_APPS`, `config/urls.py` con el `include` de cada una, `tests/__init__.py`), aunque estén vacías. Así ningún carril posterior toca `config/`.
 - Navegación y plantillas base que no haya que editar al añadir una pantalla (por ejemplo, cada app aporta su fragmento de menú).
 - Traducciones por app (`apps/<app>/locale/`), no un único `locale/` global: un `.po` compartido sería un conflicto de fusión en cada oleada.
 - CSS generado fuera del repositorio (se construye, no se versiona).

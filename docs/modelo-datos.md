@@ -90,7 +90,7 @@ erDiagram
 | privacy_policy_url, legal_notice_url | url null | textos legales de la asociación |
 | default_locale | varchar | `es` por defecto |
 
-**`User`** (auth de Django, login por email) — `email` (único), `password`, `is_active`, `is_staff`. En fase 1 solo lo usan administradores y equipo de tab.
+**`User`** (auth de Django, login por email) — `email` (único), `password`, `is_active`, `is_staff`. En fase 1 solo lo usan administradores y equipo de tab. Segundo factor opcional y bloqueo tras intentos fallidos (spec 000): sus tablas las aporta la librería que elija el plan.
 
 **`Person`** — identidad global.
 | Campo | Tipo | Notas |
@@ -120,6 +120,9 @@ Datos mínimos a propósito (RGPD): nada de fecha de nacimiento, DNI ni teléfon
 | timezone | varchar | por defecto `Europe/Madrid` |
 | is_public | bool | si la web pública existe |
 | public_name_display | enum | `full`, `initials`, `hidden` (privacidad, menores) |
+| adjudicator_code_required | bool | los enlaces de juez piden además un código entregado en persona (spec 011) |
+| eballots_enabled | bool | por defecto false: los jueces pueden rellenar la boleta desde su enlace privado (spec 011) |
+| team_feedback_enabled | bool | por defecto false: los equipos pueden valorar a sus jueces desde su enlace privado (spec 012) |
 | usage_stats_enabled | bool | por defecto true: se cuentan las visitas a la web pública del torneo (spec 010) |
 | public_scores | enum | `never`, `after_tournament`, `live`: cuándo se ven en público las puntuaciones detalladas (ítems y penalizaciones de cada equipo, o puntos de orador) |
 | motion_released_at | timestamptz null | publicación de la moción única del torneo (`motion_scope = tournament`) |
@@ -188,8 +191,9 @@ Las claves de desempate se validan contra la lista cerrada de claves de métrica
 | starts_at | timestamptz null | |
 | is_silent | bool | |
 | break_category | FK null | solo eliminatorias |
-| draw_seed | bigint null | semilla del último draw generado (reproducible) |
+| draw_seed | bigint null | semilla del último draw generado (reproducible); en el sorteo con ruleta de la ronda 1, de ella sale cada tirada (spec 003) |
 | draw_released_at, motions_released_at, results_released_at | timestamptz null | publicación explícita |
+| feedback_open | bool | los equipos pueden enviar la valoración de esta ronda desde su enlace (spec 012) |
 | version | int | bloqueo optimista |
 
 **`Motion`** — `tournament`, `round` null, `seq`, `text`, `infoslide` null, `short_name` null. `round` null = moción única del torneo (`motion_scope = tournament`). `UNIQUE(round, seq)` y `UNIQUE(tournament, seq) WHERE round IS NULL`. Visible en público solo si `round.motions_released_at` (moción de ronda) o `tournament.motion_released_at` (moción del torneo) no es null.
@@ -209,6 +213,7 @@ Las claves de desempate se validan contra la lista cerrada de claves de métrica
 | status | enum | `active`, `withdrawn`, `disqualified` |
 | seed | smallint null | sembrado opcional para ronda 1 |
 | needs_accessible_venue | bool | |
+| private_url_key | varchar null | token aleatorio (≥ 128 bits) del enlace privado, único cuando no es null e invalidable; null = sin enlace (spec 012) |
 
 **`Speaker`** — `tournament` (desnormalizado), `team`, `person`, `is_captain` bool. `UNIQUE(tournament, person)` (una persona, un equipo por torneo). `UNIQUE(team) WHERE is_captain` (un capitán por equipo). M2M `categories` → `SpeakerCategory`.
 
@@ -223,7 +228,11 @@ Las claves de desempate se validan contra la lista cerrada de claves de métrica
 | base_score | decimal(4,2) | nota/nivel; `CHECK base_score >= 0` en la BD y, en el servicio, dentro de `adj_score_min`–`adj_score_max` de las reglas del torneo |
 | is_trainee | bool | solo puede ir como juez en prácticas |
 | needs_accessible_venue | bool | |
+| private_url_key | varchar null | token aleatorio (≥ 128 bits) del enlace privado, único cuando no es null e invalidable; null = sin enlace (spec 011) |
+| access_code_hash, access_code_failures | varchar null, smallint | código de acceso del enlace (solo su hash) e intentos erróneos seguidos; con 5, el enlace queda bloqueado hasta que el tab lo reactiva (spec 011) |
 | status | enum | `active`, `withdrawn` |
+
+Los enlaces privados solo funcionan con `Tournament.status = active`. Cómo se reconoce un segundo dispositivo lo fija el plan de la spec 011.
 
 **`Venue`** — `tournament`, `name`, `building` null, `priority` (mayor = mejor sala), `capacity` null, `is_accessible`, `status`. `UNIQUE(tournament, name)`.
 
@@ -275,11 +284,12 @@ Un bye no es un `Debate`: así la invariante "cada debate tiene exactamente `tea
 | debate | FK | |
 | version | smallint | `UNIQUE(debate, version)` |
 | status | enum | `draft`, `submitted`, `confirmed`, `discarded`; `UNIQUE(debate) WHERE status = 'confirmed'` |
-| source | enum | `tab`, `eballot` (fase 2) |
+| source | enum | `tab`, `eballot` (enviada por un juez desde su enlace, spec 011) |
 | motion | FK null | moción debatida si hay varias |
 | forfeit_side | smallint null | incomparecencia |
 | entered_by | FK User null | |
-| entered_by_adjudicator | FK null | boleta electrónica (fase 2) |
+| entered_by_adjudicator | FK null | juez que la rellenó, en una boleta electrónica |
+| returned_reason | text null | motivo con el que el tab devolvió al juez una boleta enviada; la boleta vuelve a `draft` |
 | confirmed_by, confirmed_at | FK User null, timestamptz null | |
 | discard_reason | text null | obligatorio al descartar una confirmada |
 
@@ -308,7 +318,7 @@ Las clasificaciones solo leen `TeamResult`, `SpeechScore` y `BallotNomination` d
 
 ### 3.9 Valoración del feedback
 
-**`FeedbackScore`** — nota que un equipo da al feedback de un juez de su debate (spec 009). `debate`, `team`, `adjudicator`, `score` smallint (dentro de `feedback_score_min`–`feedback_score_max`), `entered_by` FK User. `UNIQUE(debate, team, adjudicator)`.
+**`FeedbackScore`** — nota que un equipo da al feedback de un juez de su debate (spec 009). `debate`, `team`, `adjudicator`, `score` smallint (dentro de `feedback_score_min`–`feedback_score_max`), `source` (`tab`, `team`: enviada por el equipo desde su enlace, spec 012), `entered_by` FK User null (null si la envió el equipo). `UNIQUE(debate, team, adjudicator)`.
 El servicio garantiza (y se prueba) que `team` debate en `debate` y que `adjudicator` está en su panel. La nota de cada juez por ronda y su media se calculan; no se almacenan (M8).
 
 ### 3.10 Estadísticas de uso
@@ -328,7 +338,6 @@ Las visitas tras cada publicación y los tiempos del equipo de tab por ronda se 
 | Entidad | Campos clave | Para |
 |---|---|---|
 | `TournamentMembership` | user, tournament, role (`admin`, `tab`, `ca`, `adjudicator`) — `UNIQUE(user, tournament, role)` | Roles y permisos |
-| `Adjudicator.private_url_key`, `Team.private_url_key` | token único, revocable | Boletas electrónicas y feedback sin cuenta |
 | `FeedbackQuestion` | tournament, seq, text, type (`score`,`text`,`bool`,`choice`), required, from_teams, from_adjudicators, choices | Feedback ampliado |
 | `FeedbackSubmission` | debate, source_team null / source_adjudicator null, target_adjudicator, score, version, status | Feedback ampliado: al aceptarse, la nota de un equipo escribe su `FeedbackScore` |
 | `FeedbackAnswer` | submission, question, value JSONB | Feedback ampliado |

@@ -74,7 +74,7 @@ Ofrecer una web pública por torneo, sin necesidad de cuenta, donde equipos, jue
 - Modo proyector con contraste de al menos 7:1, porque los proyectores lo reducen.
 
 ## 9. Fuera de alcance
-- Páginas privadas para cada participante (fase 2, con enlaces privados).
+- Páginas privadas de jueces y equipos con enlaces privados (boletas electrónicas y valoración de jueces desde el móvil, con specs propias) y cuentas de participante (fase 3).
 - Notificaciones push (fase 3, app).
 - Exportación a PDF/Excel (fase 2, spec 105).
 
@@ -91,3 +91,4 @@ Ofrecer una web pública por torneo, sin necesidad de cuenta, donde equipos, jue
 - 2026-11-25 — creación.
 - 2026-11-26 — accesibilidad: RF-007-09 y RF-007-10 ampliados, AC-007-09 y AC-007-10.
 - 2026-12-02 — ajuste al reglamento del III Torneo Nacional: moción única, rondas preliminares silenciosas por defecto y publicación conjunta (RF-007-13), posiciones por sortear, puntuaciones detalladas por ítems y clasificaciones individuales; AC-007-11 a 15.
+- 2026-12-02 — fuera de alcance: los enlaces privados de jueces y equipos tienen ya specs propias en la primera entrega.

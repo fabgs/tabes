@@ -52,7 +52,7 @@ integrador = [
 
 # --------------------------------------------------------------------------- oleada 0
 # La base. Un solo carril, porque todo lo demás se apoya en ella. Debe dejar creadas y
-# registradas las 11 apps vacías (con su `tests/`, `urls.py` incluido en config/urls.py y su
+# registradas las 12 apps vacías (con su `tests/`, `urls.py` incluido en config/urls.py y su
 # carpeta `locale/` propia) para que después cada carril sea dueño de carpetas enteras y
 # nadie tenga que tocar settings ni URLs.
 
@@ -83,13 +83,13 @@ verificacion = "uv run poe check"
 [[oleada]]
 id = 1
 estado = "pendiente"
-entrada = "Oleada 0 fusionada. Specs 001 a 010 aprobadas, todas con plan.md y tasks.md, y docs/modelo-datos.md al día con esos planes."
+entrada = "Oleada 0 fusionada. Specs 001 a 012 aprobadas, todas con plan.md y tasks.md, y docs/modelo-datos.md al día con esos planes."
 requiere = [0]
 
 [[oleada.carril]]
 id = "A"
 nombre = "Modelos, migraciones y factories de todas las apps"
-specs = ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010"]
+specs = ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010", "011", "012"]
 tareas = []
 ficheros = [
     "apps/tournaments/models.py", "apps/tournaments/migrations/**", "apps/tournaments/tests/factories.py",
@@ -218,6 +218,8 @@ verificacion = "uv run pytest apps/conflicts/tests/imports"
 # con todas esas apps. La valoración del feedback (009) y las estadísticas de uso (010) solo
 # tocan cada una su app y van a la vez. Las estadísticas cuentan las visitas a la web pública
 # desde su propia app: lo que haya que registrar en config/ se pide al integrador.
+# Los enlaces privados de jueces y equipos (carril D) son la pieza común de las specs 011 y
+# 012: se hacen aquí para que en la oleada 5 cada una solo tenga que poner su formulario.
 
 [[oleada]]
 id = 4
@@ -253,3 +255,38 @@ spec = "010"
 tareas = []
 ficheros = ["apps/usage/**", "tests/e2e/usage/**"]
 verificacion = "uv run pytest apps/usage"
+
+[[oleada.carril]]
+id = "D"
+nombre = "Enlaces privados de jueces y equipos: generar, invalidar, QR, activar por torneo y página de entrada"
+specs = ["011", "012"]
+tareas = []
+ficheros = ["apps/links/**", "tests/e2e/links/**"]
+verificacion = "uv run pytest apps/links"
+
+# --------------------------------------------------------------------------- oleada 5
+# Lo que jueces y equipos hacen desde su enlace privado. Va después de la 4 porque usa los
+# enlaces (carril D), las boletas con las eliminatorias ya integradas y la valoración del
+# feedback (009).
+
+[[oleada]]
+id = 5
+estado = "pendiente"
+entrada = "Oleada 4 fusionada y `uv run poe check` en verde."
+requiere = [4]
+
+[[oleada.carril]]
+id = "A"
+nombre = "Boletas electrónicas: acta del juez desde su enlace y revisión por el tab"
+spec = "011"
+tareas = []
+ficheros = ["apps/results/**", "tests/e2e/eballots/**"]
+verificacion = "uv run pytest apps/results"
+
+[[oleada.carril]]
+id = "B"
+nombre = "Valoración de jueces desde el enlace del equipo"
+spec = "012"
+tareas = []
+ficheros = ["apps/feedback/**", "tests/e2e/team_feedback/**"]
+verificacion = "uv run pytest apps/feedback"

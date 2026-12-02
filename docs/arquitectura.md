@@ -76,6 +76,7 @@ tabes/
 │   ├── feedback/           # FeedbackScore: valoración del feedback y clasificación de jueces
 │   ├── public/             # Vistas públicas cacheadas, modo proyector
 │   ├── usage/              # Estadísticas de uso: recuentos por franja, sin datos personales
+│   ├── links/              # Enlaces privados de jueces y equipos: generar, invalidar, página de entrada
 │   ├── api/                # Fase 3: API REST para la app
 │   └── notifications/      # Fase 3: dispositivos, avisos, push
 ├── templates/  static/
@@ -142,8 +143,8 @@ Plan B en directo: draw imprimible desde el navegador (CSS de impresión) y expo
 ## 9. Seguridad
 
 - HTTPS obligatorio (HSTS), cookies `Secure`/`HttpOnly`/`SameSite`, CSRF de Django, cabeceras de seguridad (CSP).
-- Contraseñas con el hasher por defecto de Django; restablecimiento por email; 2FA para administradores en fase 2.
-- Enlaces privados (boletas electrónicas, feedback) con tokens ≥ 128 bits, revocables, con limitación de peticiones.
+- Contraseñas con el hasher por defecto de Django; restablecimiento por email; bloqueo tras intentos fallidos y segundo factor opcional (código de un solo uso de una aplicación de autenticación), que cada usuario puede activar desde la fase 1 (spec 000). La librería se elige en el plan de la spec 000, con su ADR y su licencia comprobada.
+- Enlaces privados de jueces y equipos (specs 011 y 012): tokens ≥ 128 bits, invalidables y activos solo con el torneo en curso. Al abrirlos, el token se cambia por una sesión y se redirige a una dirección sin él; esas páginas llevan `Referrer-Policy: no-referrer`, `noindex` y ningún recurso de terceros, y el token nunca se escribe en logs. Aviso al tab por intentos no válidos y por segundo dispositivo; código de acceso opcional para jueces, guardado solo como hash. El enlace no identifica a la persona: el control de un acta es la confirmación del tab.
 - Secretos solo en variables de entorno; nunca en el repositorio.
 - Actualizaciones de seguridad del sistema y dependencias mensuales (Dependabot).
 
