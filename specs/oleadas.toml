@@ -52,7 +52,7 @@ integrador = [
 
 # --------------------------------------------------------------------------- oleada 0
 # La base. Un solo carril, porque todo lo demás se apoya en ella. Debe dejar creadas y
-# registradas las 10 apps vacías (con su `tests/`, `urls.py` incluido en config/urls.py y su
+# registradas las 11 apps vacías (con su `tests/`, `urls.py` incluido en config/urls.py y su
 # carpeta `locale/` propia) para que después cada carril sea dueño de carpetas enteras y
 # nadie tenga que tocar settings ni URLs.
 
@@ -83,13 +83,13 @@ verificacion = "uv run poe check"
 [[oleada]]
 id = 1
 estado = "pendiente"
-entrada = "Oleada 0 fusionada. Specs 001 a 009 aprobadas, todas con plan.md y tasks.md, y docs/modelo-datos.md al día con esos planes."
+entrada = "Oleada 0 fusionada. Specs 001 a 010 aprobadas, todas con plan.md y tasks.md, y docs/modelo-datos.md al día con esos planes."
 requiere = [0]
 
 [[oleada.carril]]
 id = "A"
 nombre = "Modelos, migraciones y factories de todas las apps"
-specs = ["001", "002", "003", "004", "005", "006", "007", "008", "009"]
+specs = ["001", "002", "003", "004", "005", "006", "007", "008", "009", "010"]
 tareas = []
 ficheros = [
     "apps/tournaments/models.py", "apps/tournaments/migrations/**", "apps/tournaments/tests/factories.py",
@@ -100,6 +100,7 @@ ficheros = [
     "apps/results/models.py", "apps/results/migrations/**", "apps/results/tests/factories.py",
     "apps/standings/models.py", "apps/standings/migrations/**", "apps/standings/tests/factories.py",
     "apps/feedback/models.py", "apps/feedback/migrations/**", "apps/feedback/tests/factories.py",
+    "apps/usage/models.py", "apps/usage/migrations/**", "apps/usage/tests/factories.py",
     "tests/test_db_invariants.py",
 ]
 verificacion = "uv run pytest tests/test_db_invariants.py"
@@ -214,7 +215,9 @@ verificacion = "uv run pytest apps/conflicts/tests/imports"
 
 # --------------------------------------------------------------------------- oleada 4
 # Las eliminatorias cruzan draw, asignación, boletas, clasificaciones y web pública: un carril
-# con todas esas apps. La valoración del feedback (009) solo toca la suya y va a la vez.
+# con todas esas apps. La valoración del feedback (009) y las estadísticas de uso (010) solo
+# tocan cada una su app y van a la vez. Las estadísticas cuentan las visitas a la web pública
+# desde su propia app: lo que haya que registrar en config/ se pide al integrador.
 
 [[oleada]]
 id = 4
@@ -242,3 +245,11 @@ spec = "009"
 tareas = []
 ficheros = ["apps/feedback/**", "tests/e2e/feedback/**"]
 verificacion = "uv run pytest apps/feedback"
+
+[[oleada.carril]]
+id = "C"
+nombre = "Estadísticas de uso: recuento de visitas y resumen del torneo"
+spec = "010"
+tareas = []
+ficheros = ["apps/usage/**", "tests/e2e/usage/**"]
+verificacion = "uv run pytest apps/usage"

@@ -120,6 +120,7 @@ Datos mínimos a propósito (RGPD): nada de fecha de nacimiento, DNI ni teléfon
 | timezone | varchar | por defecto `Europe/Madrid` |
 | is_public | bool | si la web pública existe |
 | public_name_display | enum | `full`, `initials`, `hidden` (privacidad, menores) |
+| usage_stats_enabled | bool | por defecto true: se cuentan las visitas a la web pública del torneo (spec 010) |
 | public_scores | enum | `never`, `after_tournament`, `live`: cuándo se ven en público las puntuaciones detalladas (ítems y penalizaciones de cada equipo, o puntos de orador) |
 | motion_released_at | timestamptz null | publicación de la moción única del torneo (`motion_scope = tournament`) |
 
@@ -309,6 +310,18 @@ Las clasificaciones solo leen `TeamResult`, `SpeechScore` y `BallotNomination` d
 
 **`FeedbackScore`** — nota que un equipo da al feedback de un juez de su debate (spec 009). `debate`, `team`, `adjudicator`, `score` smallint (dentro de `feedback_score_min`–`feedback_score_max`), `entered_by` FK User. `UNIQUE(debate, team, adjudicator)`.
 El servicio garantiza (y se prueba) que `team` debate en `debate` y que `adjudicator` está en su panel. La nota de cada juez por ronda y su media se calculan; no se almacenan (M8).
+
+### 3.10 Estadísticas de uso
+
+Solo totales (spec 010). Ninguna tabla guarda direcciones de red, identificadores de navegador o de dispositivo, usuarios ni textos de búsqueda. Se ajustará con el plan de la spec.
+
+**`UsageCount`** — recuento por minuto. `tournament`, `bucket_start` timestamptz (inicio del minuto), `kind` (`page_view`, `auto_refresh`, `search`, `search_empty`, `error`), `page_type` null (`draw`, `motion`, `results`, `standings`, `bracket`), `device_class` null (`mobile`, `desktop`, `other`), `count` int. `UNIQUE(tournament, bucket_start, kind, page_type, device_class)`. Las franjas de 5 minutos y el minuto con más visitas se calculan de aquí.
+
+**`UsageTiming`** — histograma de tiempos de respuesta de las páginas públicas. `tournament`, `bucket_start` (franja de 5 minutos), `upper_ms` (límite del tramo), `count`. `UNIQUE(tournament, bucket_start, upper_ms)`. La mediana y el percentil 95 se calculan del histograma.
+
+**`DailyVisitorCount`** — `tournament`, `day`, `visitors` int (estimación). `UNIQUE(tournament, day)`. Lo que hace falta para estimar los visitantes distintos de un día vive en la caché con caducidad inferior a 24 horas, nunca en la base de datos.
+
+Las visitas tras cada publicación y los tiempos del equipo de tab por ronda se calculan cruzando estos recuentos con `AuditLog`; no se almacenan (M8).
 
 ## 4. Fase 2 (tabulación ampliada)
 
