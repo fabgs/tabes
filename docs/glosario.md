@@ -29,7 +29,7 @@ Vocabulario común para specs, código e interfaz. En el código los identificad
 | Intervención destacada | `speech_slots[].featured` | Turno para el que los jueces eligen al mejor de cada debate (en el Académico de ADA: exposición inicial, primera refutación, segunda refutación y conclusión). |
 | Boleta / acta | `Ballot` | Resultado de un debate tal como lo decide el panel. Tiene versiones; solo una confirmada. ADA la llama "acta". |
 | Hoja de boleta | `BallotSheet` | Lo que rellena un juez concreto (panel con voto individual) o el panel entero (consenso). |
-| Modo de puntuación | `scoring_mode` | Cómo se puntúa un debate: por **ítems de equipo** (`team_items`) o por **puntos de orador** (`speaker_scores`). |
+| Modo de puntuación | `scoring_mode` | Cómo se puntúa un debate: por **ítems de equipo** (`team_items`), por **puntos de orador** (`speaker_scores`) o **solo puestos** (`ranks_only`: solo se anota el ganador o el puesto de cada equipo). |
 | Hoja de ítems | `rubric` | Lista de criterios con los que el panel puntúa a cada equipo (modo ítems de equipo). |
 | Ítem | `rubric[]` | Cada criterio de la hoja de ítems, con su rango. |
 | Puntuación de ítems | `TeamResult.item_total` | Suma de las notas de los ítems de un equipo en un debate. |
@@ -44,7 +44,7 @@ Vocabulario común para specs, código e interfaz. En el código los identificad
 | Juez principal | `DebateAdjudicator(role=chair)` | Dirige el panel. Si no hay consenso, su voto decide. |
 | Importancia | `Debate.importance` | Prioridad del debate para recibir mejores jueces y salas (−2..+2). |
 | Conflicto / incompatibilidad | `*Conflict` | Restricción: un juez no puede juzgar a un equipo, a una institución o junto a otro juez. |
-| Puntos de equipo | `TeamResult.points` | Puntos por resultado, según la tabla de puntos por puesto del torneo: Académico 1/0 (victoria/derrota); en BP, por definir. |
+| Puntos de equipo | `TeamResult.points` | Puntos por resultado, según la tabla de puntos por puesto del torneo: Académico 1/0 (victoria/derrota); BP 3/2/1/0. |
 | Puntos de orador | `SpeechScore.score` | Nota individual por intervención, dentro del rango del formato (solo en modo puntos de orador). |
 | Desempate | `team_tiebreaks` | Criterios ordenados que deciden la clasificación cuando hay igualdad. |
 | Draw strength | `draw_strength` | Suma de los puntos de los rivales a los que se ha enfrentado un equipo. |
@@ -158,13 +158,16 @@ Orden y duraciones: art. 15. Parámetros que se pueden cambiar por torneo: núme
 
 ### British Parliament (BP, 4 equipos)
 
-ADA lo usa en otros torneos y la herramienta debe llevarlo. El reglamento del Nacional no lo regula y todavía no hay un reglamento de BP de ADA a mano, así que aquí solo queda fijada la **estructura** del formato (del cronómetro). **Cómo se puntúa está por definir** y no se da por supuesto.
-
-Definido:
+ADA lo usa en otros torneos. No tiene reglamento propio de BP: en su último torneo de BP solo se anotaba el puesto de cada equipo en cada debate. Lo que sigue combina esa práctica con lo habitual en los torneos de BP en España (reglamento del [V Torneo de Debate Parlamentario Ciudad de Murcia](https://um.es/documents/856257/8728134/REGLAMENTO+V+Torneo+BP+Ciudad+de+Murcia.pdf/4aeb0eae-ba4d-4844-ab02-ab2aaef03919), basado en las reglas del WUDC, del CMUDE y de la UAM). Lo marcado con ⚠ hay que confirmarlo con ADA.
 
 - Equipos por debate: **4**, 2 oradores por equipo, una intervención por orador.
 - Posiciones: `0 = Cámara Alta a favor`, `1 = Cámara Alta en contra`, `2 = Cámara Baja a favor`, `3 = Cámara Baja en contra`.
-- El panel ordena a los 4 equipos del debate del 1.º al 4.º.
+- El panel ordena a los 4 equipos del 1.º al 4.º. Puntos de equipo: **1.º 3, 2.º 2, 3.º 1, 4.º 0**. Sin empates.
+- Modo de puntuación por defecto: **solo puestos** (como lo hace ADA): la boleta recoge únicamente el puesto de cada equipo.
+- Opción por torneo: **puntos de orador** (lo habitual en el circuito): cada orador recibe de 50 a 100 puntos y el equipo suma los de sus dos oradores.
+- Clasificación con solo puestos: puntos de equipo → número de primeros puestos → número de segundos puestos → sorteo. Con puntos de orador, el total de puntos de orador del equipo va después de los puntos de equipo.
+- Equipo que no se presenta: cuarto puesto, 0 puntos.
+- Eliminatorias: salas de 4 por siembra y avanzan los 2 primeros de cada sala (con 8 clasificados: 1-4-5-8 y 2-3-6-7).
 
 | # | Turno | Posición | Duración |
 |---|---|---|---|
@@ -177,20 +180,15 @@ Definido:
 | 7 | Látigo de Gobierno | Cámara Baja a favor | 7:00 |
 | 8 | Látigo de la Oposición | Cámara Baja en contra | 7:00 |
 
-Por definir ⚠ (hace falta el reglamento del último torneo de BP de ADA):
+Sigue abierto ⚠:
 
-- Modo de puntuación: ¿puntos por orador, hoja de ítems por equipo u otro?
-- Puntos de equipo por puesto (1.º a 4.º).
-- Rango y paso de las notas, si las hay.
-- Penalizaciones y premios individuales, si los hay.
-- Orden de desempates de la clasificación.
-- Tamaño de panel y cómo decide.
-- Eliminatorias: si las hay, cuántos equipos pasan de cada sala y cómo se forman.
-
-Hasta que se defina, la plantilla "British Parliament" no se puede dar por cerrada y ninguna spec fija valores de puntuación para BP.
+- Nominaciones y premios individuales o por equipos en BP: no se sabe cómo se hacen. Con solo puestos no hay clasificación de oradores.
+- Si ADA quiere usar puntos de orador en algún torneo.
+- Tamaño de panel y cómo decide (lo habitual: mínimo 2 jueces; unanimidad, si no mayoría y, si no, el juez principal; paneles impares en eliminatorias).
+- Rondas con resultado no anunciado, penalizaciones y final de noveles.
 
 ### Implicación para el sistema
 
 La definición de turnos (`speech_slots`) vive en las reglas del torneo y alimenta cuatro cosas: el formulario de boleta (qué intervenciones se puntúan o para cuáles se nombra al mejor), el horario del torneo y, más adelante, el cronómetro integrado en la app y el cronómetro web, que podrá cargar el formato directamente desde el torneo.
 
-El modo de puntuación (`scoring_mode`) decide qué pide la boleta y qué clasificaciones individuales existen: con ítems de equipo, hoja de ítems, penalizaciones y nominaciones; con puntos de orador, una nota por intervención. La herramienta lleva los dos modos; el Académico de ADA usa el primero y cuál usa el BP de ADA está por definir.
+El modo de puntuación (`scoring_mode`) decide qué pide la boleta y qué clasificaciones individuales existen: con ítems de equipo, hoja de ítems, penalizaciones y nominaciones; con puntos de orador, una nota por intervención; con solo puestos, nada más que el resultado. El Académico de ADA usa el primero; su BP, solo puestos, con los puntos de orador como opción.

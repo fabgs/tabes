@@ -22,7 +22,7 @@ Miembro del equipo de tab; público (cuadro publicado).
 ## 4. Requisitos funcionales
 - **RF-008-01** — Cuando el tab confirme el break de una categoría, el sistema deberá permitir crear las rondas eliminatorias necesarias (p. ej. con 8 equipos en formato de 2: cuartos, semifinal y final).
 - **RF-008-02** — En formato de 2 equipos, el sistema deberá emparejar la primera eliminatoria por siembra (1.º–8.º, 4.º–5.º, 2.º–7.º, 3.º–6.º con 8 equipos) de forma que los mejores sembrados no se crucen hasta el final.
-- **RF-008-03** — En BP, el sistema deberá formar salas de 4 por siembra (con 16 equipos: 1-8-9-16, 2-7-10-15, 3-6-11-14, 4-5-12-13) y hacer pasar a los 2 primeros de cada sala.
+- **RF-008-03** — En BP, el sistema deberá formar salas de 4 por siembra (con 8 equipos: 1-4-5-8 y 2-3-6-7; con 16: 1-8-9-16, 2-7-10-15, 3-6-11-14, 4-5-12-13) y hacer pasar a los 2 primeros de cada sala.
 - **RF-008-04** — Si el número de clasificados no es potencia de 2 (formato de 2 equipos), el sistema deberá dar pase directo a los mejores sembrados en la primera eliminatoria.
 - **RF-008-05** — El sistema deberá tratar las posiciones en eliminatorias según la regla configurada: sorteo en la sala (el sistema no las asigna: el debate se crea y se publica sin posiciones y se anotan al introducir el resultado), elige el mejor sembrado, sorteo hecho por el sistema o equilibrio de posiciones.
 - **RF-008-06** — Cuando todas las boletas de una eliminatoria estén confirmadas, el sistema deberá generar la siguiente con los equipos que avanzan, manteniendo el orden del cuadro.
@@ -75,9 +75,10 @@ Miembro del equipo de tab; público (cuadro publicado).
 - [ ] Cruces de cuartos: ¿1.º contra 8.º, 2.º contra 7.º, 3.º contra 6.º y 4.º contra 5.º? — ADA
 - [ ] Si un clasificado se retira antes de cuartos, ¿entra el noveno? — ADA
 - [ ] ¿Hay break de noveles u otras categorías con cuadro propio en algún torneo? — ADA
-- [ ] BP: si hay eliminatorias y con qué reglas está por definir (falta el reglamento de BP de ADA). RF-008-03 y AC-008-02 siguen el uso habitual del formato (pasan los 2 primeros de cada sala) y se revisarán con él. — ADA
+- [ ] BP: ¿hacen eliminatorias en sus torneos? RF-008-03 sigue lo habitual en el circuito (salas de 4 por siembra, pasan 2). ¿Hay final de noveles? — ADA
 
 ## Historial
 - 2026-11-25 — creación (adelantada de la fase 2, antigua 103).
 - 2026-12-02 — dependencias: se añade la 007, porque el cuadro se publica en la web pública (RF-008-09, AC-008-06). Se aclara que un pase directo no es un debate.
 - 2026-12-02 — ajuste al reglamento del III Torneo Nacional: posiciones sorteadas en la sala (RF-008-05), acta de solo ganador (RF-008-07), incomparecencia (RF-008-11) y fase más avanzada de cada equipo (RF-008-10); AC-008-07 a 10.
+- 2026-12-02 — BP: siembra con 8 clasificados (RF-008-03).

@@ -68,14 +68,14 @@ Miembro del equipo de tab (y, en fase 2, el CA).
 - WCAG 2.2 AA; el estado de cada juez y de cada debate no depende solo del color.
 
 ## 9. Fuera de alcance
-- Nota de juez ajustada por feedback (fase 2, spec 102). La valoración del feedback para el premio al mejor juez (spec 009) no cambia la nota de nivel.
+- Nota de juez ajustada por feedback (fase 2, sin spec todavía). La valoración del feedback para el premio al mejor juez (spec 009) no cambia la nota de nivel.
 - Encargados de sala (quién controla los tiempos y recoge las actas en cada sala): no se asignan en la herramienta.
 - Reglas propias de paneles en eliminatorias (las define la spec 008, que reutiliza esta asignación).
 - "Bloquear" jueces en un debate antes de la asignación automática (se valorará).
 
 ## 10. Preguntas abiertas
 - [x] ¿Tamaño de panel en Académico? — Mínimo 2 jueces por debate en la fase clasificatoria (reglamento del III Torneo Nacional, art. 22).
-- [ ] ¿Siempre 2 jueces en la fase clasificatoria, o más si hay? ¿Cuántos en eliminatorias? En BP, por definir con su reglamento. — ADA
+- [ ] ¿Siempre 2 jueces en la fase clasificatoria, o más si hay? ¿Cuántos en eliminatorias? En BP, lo habitual es un mínimo de 2 y paneles impares en eliminatorias. — ADA
 - [ ] ¿Cómo se elige al juez principal de cada sala? Supuesto: el de mayor nota, y el tab puede cambiarlo. — ADA
 - [ ] ¿Hay jueces en prácticas (acompañan pero no deciden)? Supuesto: no. — ADA
 - [ ] ¿Las salas tienen prioridad (mejores aulas) o da igual? — ADA
