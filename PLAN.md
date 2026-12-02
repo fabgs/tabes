@@ -17,11 +17,13 @@ La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Na
 
 | Parte | Contenido | Desarrollo (con IA) |
 |---|---|---|
-| **1 — Tabulación** | Specs 000–012: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas (hoja de ítems, faltas y nominaciones en Académico; solo puestos en BP, con puntos de orador opcionales), clasificaciones, premios individuales y break, web pública, **rondas eliminatorias**, valoración del feedback (mejor juez), estadísticas de uso sin datos personales y **enlaces privados** para que el juez rellene el acta y cada equipo valore a sus jueces desde el móvil. | ~4 semanas + 1 semana de simulacro |
-| **Mejoras opcionales** | Specs 104, 105: roles y permisos, exportación PDF/Excel. | ~1 semana |
+| **1 — Tabulación** | Specs 000–012: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas (hoja de ítems, faltas y nominaciones en Académico; solo puestos en BP, con puntos de orador opcionales), clasificaciones, premios individuales y break, web pública, **rondas eliminatorias**, valoración del feedback (mejor juez), estadísticas de uso sin datos personales y **enlaces privados** para que el juez rellene el acta y cada equipo valore a sus jueces desde el móvil. | ~7 semanas + 1 semana de simulacro |
+| **Mejoras opcionales** | Specs 104, 105: roles y permisos, exportación PDF/Excel. | ~0,5 semanas |
 | **2 — App de debatientes** | Specs 201–203 (backend) + app iOS/Android (Expo): cuentas, mi ronda, horario en vivo, avisos push, resultados, cronómetro. Publicación en tiendas. | ~4 semanas + beta + trámites de tiendas (3–6 semanas, en paralelo) |
 
 En las specs y en la documentación técnica estas partes se llaman **fases**: Parte 1 = fase 1 (specs 000–099), Mejoras opcionales = fase 2 (specs 100–199) y Parte 2 = fase 3 (specs 200–299).
+
+**De dónde sale la estimación de la Parte 1** (revisada el 2026-12-02). La primera, de ~4 semanas, se hizo el 2026-11-25 con las specs 000–008 y 117 requisitos. Hoy son las specs 000–012 y 213 requisitos: entraron los ajustes al reglamento del III Nacional, el mejor juez, las estadísticas de uso, los enlaces privados con su seguridad, el bloqueo y el segundo factor del acceso y la ruleta de la ronda 1. Al mismo ritmo salen unas 7 semanas (entre 6 y 8). Contar requisitos es una medida gruesa: la estimación se corrige con el ritmo real al cerrar H1. Las mejoras opcionales bajan a media semana porque ya solo quedan dos specs.
 
 ## 3. Calendario (relativo al Nacional = N)
 
@@ -29,28 +31,31 @@ En las specs y en la documentación técnica estas partes se llaman **fases**: P
 |---|---|
 | Antes de empezar | Reunión con ADA: respuestas a §7, actas en papel, formularios de inscripción, fecha del Nacional. Aprobación en junta. |
 | Semana 0 | Specs 000–012 aprobadas. Si hay app: ADA empieza el D-U-N-S y las cuentas de Apple y Google **ya**. |
-| Semanas 1–4 | Parte 1. Demo a las 2 semanas (importación + emparejamientos) y a las 4 (torneo simulado completo). |
-| Semana 5 | Mejoras opcionales + **simulacro de torneo con socios** (todos los flujos, móviles reales). |
-| Semanas 6–9 | App (si se contrata). |
-| Semana 10 | Beta con socios (TestFlight + prueba interna de Android). |
-| Semana 11 | Envío a revisión de App Store y Google Play. |
+| Semanas 1–7 | Parte 1. Demo a las 2 semanas (importación, emparejamientos y sorteo con ruleta), a las 5 (torneo simulado completo desde el ordenador del tab) y a las 7 (acta y valoración de jueces desde el móvil). |
+| Semana 8 | Mejoras opcionales + **simulacro de torneo con socios** (todos los flujos, móviles reales). |
+| Semanas 9–12 | App (si se contrata). |
+| Semana 13 | Beta con socios (TestFlight + prueba interna de Android). |
+| Semana 14 | Envío a revisión de App Store y Google Play. |
 | N − 3 semanas | Prueba de carga (500 usuarios virtuales) y simulacro general. Congelación de funcionalidades. |
 | N − 1 semana | Refuerzo del servidor si la prueba lo pide; copias cada hora activadas; datos del Nacional importados. |
 | **N** | Nacional, con soporte en directo. |
 | N + 1 semana | Volver al servidor pequeño, retrospectiva, correcciones. |
 
-Inicio más tarde posible: **N − 14/16 semanas** con app; **N − 8 semanas** solo con tabulación.
+Inicio más tarde posible: **N − 17/19 semanas** con app; **N − 11 semanas** solo con tabulación (N − 9 si los enlaces privados, H3, se dejan para después del Nacional).
 
-Referencia: el III Nacional fue el 6 y 7 de marzo de 2026. Si el IV repite fechas, N − 8 semanas cae a primeros de enero de 2027.
+Referencia: el III Nacional fue el 6 y 7 de marzo de 2026. Si el IV repite fechas, N − 11 semanas cae el 19 de diciembre de 2026 y N − 9, el 2 de enero de 2027. Con app habría que haber empezado a primeros de noviembre de 2026: la app queda para después de ese Nacional.
 
 ## 4. Hitos de la Parte 1
 
 | Hito | Semana | Contenido | Demo |
 |---|---|---|---|
 | H0 | 0 | Specs aprobadas, repo + CI, servidor de pruebas con HTTPS y copias. | Entorno online vacío. |
-| H1 | 1–2 | 000, 001, 002, 003: base, formatos, datos, importación, conflictos, emparejamientos. | Importar el último Nacional (anonimizado) y generar draws: la ronda 1 con los datos importados y las siguientes con resultados simulados. |
-| H2 | 3–4 | 004, 005, 006, 007, 008, 009, 010, 011, 012: jueces y salas, boletas, clasificaciones, break, web pública, eliminatorias, mejor juez, estadísticas de uso, acta y valoración de jueces desde el móvil. | Torneo simulado completo hasta la final, con premios individuales. |
-| H3 | 5 | Simulacro con socios, ajustes, manual y formación del tab. | Acta de aceptación. |
+| H1 | 1–2 | 000, 001, 002, 003: base, formatos, datos, importación, conflictos, emparejamientos. | Importar el último Nacional (anonimizado) y generar draws: la ronda 1 con la ruleta sobre los datos importados y las siguientes con resultados simulados. |
+| H2 | 3–5 | 004, 005, 006, 007, 008, 009, 010: jueces y salas, boletas, clasificaciones, break, web pública, eliminatorias, mejor juez, estadísticas de uso. | Torneo simulado completo hasta la final, con premios individuales, todo desde el ordenador del tab. |
+| H3 | 6–7 | 011, 012: enlaces privados con su seguridad, acta del juez y valoración de jueces desde el móvil. | El mismo torneo con jueces y equipos desde el móvil. |
+| H4 | 8 | Simulacro con socios, ajustes, manual y formación del tab. | Acta de aceptación. |
+
+**H3 es el margen del calendario.** Las specs 011 y 012 se activan por torneo y el papel vale siempre. Si H1 o H2 se retrasan, se recorta H3 (el Nacional se hace con actas y valoraciones en papel, tecleadas por el tab) antes que mover el simulacro.
 
 Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py waves`), así que el desarrollo en paralelo se organiza por capas dentro de cada spec, en oleadas y carriles: ver [docs/trabajo-paralelo.md](docs/trabajo-paralelo.md) y [specs/oleadas.toml](specs/oleadas.toml).
 
@@ -157,7 +162,7 @@ Las specs están escritas sobre el **reglamento del III Torneo Nacional** (6 y 7
 | El Nacional es la única prueba real del año: un fallo se ve mucho | Media | Alto | Simulacro con socios, prueba de carga, plan B en papel, copias cada hora, soporte en directo. |
 | El reglamento del IV Nacional cambia respecto al III, o deja huecos (§7.2) | Media | Medio | Specs escritas sobre el reglamento del III; resolver §7.2 antes de empezar; reglas configurables por torneo. |
 | Las boletas electrónicas se estrenan en un Nacional (red de la sede, jueces que no las conocen) | Media | Alto | Se activan por torneo y el papel vale siempre: quien no use el móvil entrega su acta y el tab la teclea. Se prueban en el simulacro con socios. |
-| Calendario ajustado respecto al Nacional | Media | Alto | Empezar con margen (§3); si no llega, priorizar tabulación y dejar la app para el año siguiente. |
+| Calendario ajustado respecto al Nacional | Media | Alto | Empezar con margen (§3); si no llega, se recorta primero H3 (móvil de jueces y equipos: el papel vale siempre) y la app queda para el año siguiente. |
 | Trámites de tiendas lentos (D-U-N-S, verificación) | Media | Medio | Iniciarlos en la semana 0; cuentas a nombre de ADA. |
 | Algoritmo de emparejamiento BP más complejo de lo previsto | Media | Medio | Specs con propiedades verificables, Hypothesis y simulador. |
 | Un único desarrollador | Media | Alto | Documentación SDD completa y cláusula de continuidad (código a ADA si se deja de mantener). |
