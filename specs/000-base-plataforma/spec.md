@@ -24,11 +24,11 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 ## 4. Requisitos funcionales
 - **RF-000-01** — El sistema deberá exigir autenticación para toda la zona de tab.
 - **RF-000-02** — Cuando un usuario solicite restablecer su contraseña, el sistema deberá enviarle un enlace de un solo uso que caduque en 24 h.
-- **RF-000-03** — El sistema deberá incluir dos plantillas de formato, "Académico" y "British Parliament", con los valores de `docs/glosario.md` por defecto: en las dos, turnos, posiciones y tiempos; en "Académico", además, modo de puntuación, hoja de ítems, penalizaciones y desempates. Las reglas de puntuación y de clasificación de "British Parliament" están por definir (ver preguntas abiertas). Cada organización podrá crear sus propias plantillas a partir de ellas.
+- **RF-000-03** — El sistema deberá incluir dos plantillas de formato, "Académico" y "British Parliament", con los valores de `docs/glosario.md` por defecto: turnos, posiciones, tiempos, modo de puntuación, puntos por puesto y desempates en las dos y, en "Académico", además la hoja de ítems y las penalizaciones. Cada organización podrá crear sus propias plantillas a partir de ellas.
 - **RF-000-04** — Cuando se cree un torneo a partir de una plantilla, el sistema deberá copiar sus reglas al torneo; los cambios posteriores en la plantilla no afectarán a ese torneo.
 - **RF-000-05** — El sistema deberá permitir configurar por torneo:
   - **formato**: equipos por debate (2 o 4), nombres de posiciones, turnos (orden, posición, nombre, duración, si puntúa y si es intervención destacada), oradores por equipo (mínimo y máximo), si una persona puede hacer varias intervenciones, mínimo de personas que deben intervenir, y si hay una moción por ronda o la misma para todo el torneo;
-  - **puntuación**: modo de puntuación (ítems de equipo o puntos de orador); en el primero, la hoja de ítems (nombre, rango y paso de cada ítem), las penalizaciones (cuántos avisos equivalen a una falta leve y cuánto restan la falta leve y la grave), los puntos de cada puesto de la nominación a mejor orador y si la boleta recoge quién hizo cada intervención; en el segundo, rango y paso de los puntos de orador y si se permite iron-man;
+  - **puntuación**: modo de puntuación (ítems de equipo, puntos de orador o solo puestos); en el primero, la hoja de ítems (nombre, rango y paso de cada ítem), las penalizaciones (cuántos avisos equivalen a una falta leve y cuánto restan la falta leve y la grave), los puntos de cada puesto de la nominación a mejor orador y si la boleta recoge quién hizo cada intervención; en el segundo, rango y paso de los puntos de orador y si se permite iron-man; en el tercero no hay nada más que configurar;
   - **resultado**: puntos de equipo por puesto, empates permitidos, regla de ganador (por puntuación o declarado, y si puede contradecir la puntuación) y modo de panel (consenso o voto individual);
   - **jueces**: tamaño de panel por defecto, si hay jueces en prácticas, rango de la nota de los jueces y rango de la valoración del feedback;
   - **emparejamiento y clasificación**: reglas de emparejamiento (incluidos los puntos del bye), orden de desempates de equipos y de oradores, y si las rondas preliminares son silenciosas por defecto;
@@ -80,7 +80,7 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - **AC-000-16** — Dado un formulario de reglas a medio rellenar y una sesión que caduca en 2 minutos, cuando aparece el aviso y elijo seguir conectado, entonces la sesión se amplía y no se pierde nada de lo escrito.
 - **AC-000-17** — Con NVDA y Firefox, cuando guardo las reglas del torneo, entonces se anuncia "Reglas guardadas" (o el error concreto) y el foco no salta al principio de la página.
 - **AC-000-18** — Dada una hoja de ítems con un ítem de mínimo 5 y máximo 0, o con dos ítems del mismo nombre, cuando guardo, entonces se muestra el error junto a ese ítem y no se guarda.
-- **AC-000-19** — Dado un torneo creado con "British Parliament", entonces tiene 4 equipos por debate, las 4 posiciones y los 8 turnos del glosario con sus duraciones, y equipos de 2 oradores con una intervención cada uno.
+- **AC-000-19** — Dado un torneo creado con "British Parliament", entonces tiene 4 equipos por debate, las 4 posiciones y los 8 turnos del glosario con sus duraciones, equipos de 2 oradores, 3, 2, 1 y 0 puntos por puesto y puntuación por solo puestos; cuando cambio el modo a puntos de orador, se me pide el rango y se propone de 50 a 100 con paso 1.
 
 ## 7. Casos límite
 - Dos administradores editando las reglas a la vez: el segundo recibe aviso de que han cambiado.
@@ -104,7 +104,8 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - [ ] ¿El IV Nacional mantendrá las reglas del III (turnos, hoja de ítems, penalizaciones, desempates)? — ADA
 - [ ] ¿Cada ítem es un entero de 0 a 5 o admite medios puntos? — ADA
 - [ ] ¿El ganador lo deciden las puntuaciones o lo declara el jurado aunque las contradiga? — ADA
-- [ ] **British Parliament: cómo se puntúa está por definir.** No hay reglamento de BP de ADA a mano (el del Nacional solo regula el Académico). Faltan: modo de puntuación, puntos por puesto, rango de notas, penalizaciones, desempates, panel y eliminatorias. Hasta tenerlo, esta spec no fija esos valores para la plantilla "British Parliament" y no puede aprobarse en lo que toca a BP. — ADA (reglamento de su último torneo de BP)
+- [x] British Parliament: ¿cómo se puntúa? — ADA no tiene reglamento de BP; en su último torneo solo se anotaba el puesto de cada equipo (3, 2, 1 y 0 puntos). La plantilla usa solo puestos y deja como opción los puntos de orador de 50 a 100 habituales en el circuito.
+- [ ] BP: ¿hay nominaciones o premios individuales o por equipos? ¿Cómo se deciden? ¿Quieren usar puntos de orador en algún torneo? — ADA
 - [ ] ¿Nombres de los turnos en la interfaz: los del reglamento ("exposición inicial", "examen cruzado", "refutación cruzada") o los del cronómetro? Supuesto: los del reglamento. — ADA
 - [ ] ¿En la interfaz se dice "acta" o "boleta", "pregunta" o "moción"? — ADA
 - [ ] ¿Dominio o subdominio que usará la plataforma? — ADA
@@ -114,4 +115,5 @@ Dejar lista la base sobre la que se construye todo: acceso seguro del equipo de 
 - 2026-11-25 — creación.
 - 2026-11-26 — accesibilidad WCAG 2.2 AA: RF-000-15 reescrito, RF-000-17 a 19 y AC-000-12 a 17.
 - 2026-12-02 — RF-000-05: se añaden el rango de la nota de los jueces y los puntos del bye; los desempates se validan contra la lista de claves del glosario.
-- 2026-12-02 — ajuste al reglamento del III Torneo Nacional: modo de puntuación, hoja de ítems, penalizaciones, nominaciones, moción única y reglas de eliminatorias en RF-000-05; refutación cruzada en RF-000-06; AC-000-02, 04, 05 y 06 reescritos; AC-000-18 y 19 nuevos. La puntuación de BP queda por definir: la plantilla "British Parliament" solo fija la estructura del formato.
+- 2026-12-02 — ajuste al reglamento del III Torneo Nacional: modo de puntuación, hoja de ítems, penalizaciones, nominaciones, moción única y reglas de eliminatorias en RF-000-05; refutación cruzada en RF-000-06; AC-000-02, 04, 05 y 06 reescritos; AC-000-18 y 19 nuevos. La puntuación de BP quedó entonces por definir.
+- 2026-12-02 — BP definido: solo puestos (3-2-1-0) por defecto y puntos de orador como opción (RF-000-03, RF-000-05, AC-000-19). Queda abierto lo de las nominaciones en BP.

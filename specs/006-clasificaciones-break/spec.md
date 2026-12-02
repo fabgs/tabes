@@ -57,6 +57,7 @@ Miembro del equipo de tab. (Publicación al público en la spec 007.)
 - Fase más avanzada alcanzada por un equipo, de menor a mayor: no pasó el break, primera eliminatoria, …, finalista, campeón. Antes de las eliminatorias vale lo mismo para todos y no desempata.
 - Media de oradores (puntos de orador): sobre los turnos efectivamente hablados; los iron-man cuentan una vez por turno.
 - Un equipo retirado o descalificado sigue en la clasificación con los resultados que tenga, marcado, y no puede entrar al break. Sus oradores siguen en las clasificaciones individuales, marcados.
+- Con solo puestos no hay puntuaciones ni nominaciones: la clasificación de equipos usa puntos de equipo y recuento de puestos, y no hay clasificaciones individuales.
 - Categorías de break se procesan por prioridad: un equipo que pasa en la general no ocupa plaza en noveles (salvo configuración contraria).
 
 ## 6. Criterios de aceptación
@@ -73,6 +74,7 @@ Miembro del equipo de tab. (Publicación al público en la spec 007.)
 - **AC-006-11** — Dado un torneo con 4 rondas completadas, cuando consulto la clasificación "tras la ronda 2", entonces solo se usan las boletas de las rondas 1 y 2.
 - **AC-006-12** — Dado un torneo de 4 equipos por debate, por puntos de orador, con desempates [puntos, total, primeros], entonces el equipo con más primeros puestos queda por delante cuando empatan en puntos y total.
 - **AC-006-13** — Dado un torneo por puntos de orador, un orador con 2 rondas habladas y un mínimo de 3, entonces no aparece en la clasificación de oradores.
+- **AC-006-14** — Dado un torneo de BP por solo puestos con desempates [puntos, primeros, segundos, sorteo], y dos equipos con 7 puntos tras 4 rondas, A con puestos 1.º, 1.º, 3.º y 4.º y B con 1.º, 2.º, 2.º y 4.º, entonces A queda por delante (2 primeros puestos frente a 1); y no existe clasificación de oradores.
 
 ## 7. Casos límite
 - Equipo que no jugó una ronda (llegó tarde): tiene menos victorias y menos puntuación acumulada; no se compensa.
@@ -96,11 +98,13 @@ Miembro del equipo de tab. (Publicación al público en la spec 007.)
 - [ ] La "puntuación de ítems" de la clasificación, ¿es antes o después de restar las penalizaciones? Supuesto: después (puntuación global). — ADA
 - [ ] ¿El equipo ideal del torneo es la persona más nominada en cada intervención? ¿Cuentan solo las rondas de la fase clasificatoria? — ADA
 - [ ] En el desempate del equipo ideal, "más nominaciones a mejor orador": ¿número de nominaciones o puntos? Supuesto: número. — ADA
-- [ ] BP: puntuación, clasificación y desempates están por definir (falta el reglamento de BP de ADA). Las métricas de puntos de orador y de puestos se mantienen como opción; no se fija un orden para BP. — ADA
+- [x] BP: ¿orden de desempates? — Puntos de equipo → primeros puestos → segundos puestos → sorteo; con puntos de orador, el total del equipo va tras los puntos de equipo (lo habitual en el circuito).
+- [ ] BP: ¿hay premios individuales o por equipos y cómo se deciden? — ADA
 - [ ] ¿Categorías de break y de oradores (noveles…)? ¿Hay límite de equipos por institución en el break? — ADA
 - [ ] Si hay bye, ¿cuenta como victoria en los desempates? ¿Con qué puntuación? — ADA
 
 ## Historial
 - 2026-11-25 — creación.
 - 2026-12-02 — los puntos de un bye cuentan como puntos de equipo.
-- 2026-12-02 — reescrita para coincidir con el reglamento del III Torneo Nacional: métricas de puntuación global, ítems, faltas y avisos; clasificación a mejor orador por nominaciones y equipo ideal; los puntos de orador quedan para los torneos que los usen. Se renumeran los RF y los AC. No se fija nada de la clasificación de BP.
+- 2026-12-02 — reescrita para coincidir con el reglamento del III Torneo Nacional: métricas de puntuación global, ítems, faltas y avisos; clasificación a mejor orador por nominaciones y equipo ideal; los puntos de orador quedan para los torneos que los usen. Se renumeran los RF y los AC.
+- 2026-12-02 — BP definido: clasificación por puntos de equipo y recuento de puestos (AC-006-14).

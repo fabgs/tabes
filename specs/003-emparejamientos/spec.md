@@ -47,7 +47,7 @@ Miembro del equipo de tab.
 - **RF-003-18** — En BP no se evitan revanchas (es normal coincidir); sí se aplica la preferencia de no coincidir con la misma institución si está activa.
 
 ## 5. Reglas de negocio y validaciones
-- Puntos de equipo: los de la tabla de puntos por puesto del torneo (Académico 1/0; en BP, por definir) más, en su caso, los del bye. El emparejamiento no depende de cuáles sean: solo agrupa por puntos acumulados.
+- Puntos de equipo: los de la tabla de puntos por puesto del torneo (Académico 1/0; BP 3/2/1/0) más, en su caso, los del bye.
 - Desde la ronda 2, los puntos acumulados de cada equipo salen de las boletas confirmadas (spec 005) y el orden dentro de cada bracket, de la clasificación (spec 006), con los desempates del torneo (en Académico, la puntuación global acumulada y los siguientes). El cálculo del draw los recibe ya calculados: se construye y se prueba con resultados simulados sin esperar a esas specs, pero generar la ronda 2 de un torneo real necesita que estén implementadas. La ronda 1 no las necesita.
 - Un bye no es un debate: se registra aparte, con sus puntos. El equipo no tiene rival, posición ni puntuación en esa ronda.
 - Los equipos retirados y los descalificados no entran en el draw.
@@ -91,9 +91,10 @@ Miembro del equipo de tab.
 - [ ] El reglamento dice "sistema suizo" sin más detalle: ¿método dentro del grupo de equipos con las mismas victorias (`slide`, `fold` o al azar)? ¿Regla de pull-up? — ADA
 - [ ] ¿Se evita repetir rival? ¿Y enfrentar a dos equipos de la misma universidad? Supuesto: sí a las dos, siempre que se pueda. — ADA
 - [ ] ¿Swing o bye cuando sale número impar? ¿Cuántos puntos da un bye? Si hay bye, ¿cuenta como victoria en los desempates? — ADA
-- [ ] BP: los puntos por puesto y las reglas de emparejamiento de ADA están por definir (falta su reglamento de BP). Los requisitos de BP de esta spec siguen el uso habitual del formato y se revisarán con él. — ADA
+- [ ] BP: ADA no tiene reglas propias de emparejamiento; los requisitos de esta spec siguen lo habitual en el circuito (ronda 1 al azar, después por puntos de equipo con subidas de grupo y posiciones equilibradas). ¿Les vale? — ADA
 
 ## Historial
 - 2026-11-25 — creación.
 - 2026-12-02 — se aclara de dónde salen los puntos y el orden desde la ronda 2 (specs 005 y 006) y que un bye no es un debate.
 - 2026-12-02 — ajuste al reglamento del III Torneo Nacional: la ronda 1 es un sorteo que puede hacer la herramienta o introducirse a mano (RF-003-02, AC-003-12); los equipos descalificados no entran en el draw. No se fijan los puntos por puesto de BP (RF-003-16).
+- 2026-12-02 — BP: puntos por puesto 3-2-1-0.

@@ -26,7 +26,7 @@ Que cada debatiente tenga en el bolsillo lo que necesita durante un torneo (dón
 
 - Archivo de mociones de ADA con buscador por tema y torneo (útil para entrenar).
 - Estadísticas personales: evolución de puntuaciones, posiciones jugadas, victorias.
-- Feedback a jueces desde la app (si se ha hecho la fase 2).
+- Valoración de jueces desde la app y perfil de juez para rellenar el acta (si se han hecho las specs 102 y 101 de la fase 2: la app muestra esas mismas pantallas, que ya funcionan en el navegador del móvil con un enlace privado).
 - Check-in de equipos el día del torneo con código QR (ayuda al tab con la disponibilidad).
 - Calendario de torneos y actividades de ADA con inscripción.
 - Recursos de formación (guías, vídeos).

@@ -12,9 +12,8 @@ Que el equipo de tab introduzca el resultado de cada debate a partir del acta en
 
 Lo que recoge la boleta depende del modo de puntuación del torneo (ver [glosario](../../docs/glosario.md)):
 - **Ítems de equipo** (el del Académico de ADA): ganador, hoja de ítems de cada equipo, avisos y faltas, y nominaciones a mejor orador y a mejor intervención.
-- **Puntos de orador**: puesto de cada equipo y puntos de cada intervención.
-
-Cómo puntúa ADA sus torneos de BP está por definir. Esta spec no lo fija: describe los dos modos que lleva la herramienta y deja para cuando haya reglamento de BP cuál de ellos usa (o qué hay que añadir).
+- **Puntos de orador** (opción de BP, lo habitual en el circuito): puesto de cada equipo y puntos de cada intervención.
+- **Solo puestos** (el del BP de ADA): nada más que el puesto de cada equipo.
 
 ## 2. Actores
 Miembro del equipo de tab. (En fase 2, el juez desde su móvil con el mismo formulario y las mismas validaciones.)
@@ -41,7 +40,7 @@ Miembro del equipo de tab. (En fase 2, el juez desde su móvil con el mismo form
 - **RF-005-09** — Si la regla de ganador es "por puntuación", el sistema deberá calcular el ganador o los puestos a partir de las puntuaciones y mostrarlos. Si es "declarado", deberá pedir el ganador que consta en el acta; si contradice las puntuaciones y el torneo no lo permite, deberá impedir guardar; si lo permite, deberá pedir confirmación y marcar el resultado como "decidido por el jurado".
 - **RF-005-10** — Si el torneo no permite empates y dos equipos de un debate de 2 equipos tienen la misma puntuación, el sistema deberá pedir el ganador que decidió el jurado y marcar el resultado como "decidido por el jurado".
 - **RF-005-11** — Si las posiciones del debate se sortearon en la sala y aún no constan, el sistema deberá pedir qué equipo ocupó cada posición antes de guardar el resultado.
-- **RF-005-12** — Si la ronda usa acta de solo ganador, el sistema deberá pedir únicamente el ganador (o los equipos que avanzan, en debates de 4 equipos) y, si las hubo, las faltas muy graves.
+- **RF-005-12** — Si el torneo puntúa por solo puestos, o la ronda usa acta de solo ganador, el sistema deberá pedir únicamente el resultado: el ganador en debates de 2 equipos; en debates de 4, el puesto de cada equipo del 1.º al 4.º sin repetir (en eliminatorias, basta con los equipos que avanzan); y, si las hubo, las faltas muy graves.
 
 ### Ítems de equipo
 - **RF-005-13** — El sistema deberá pedir, para cada equipo, la nota de cada ítem de la hoja de ítems del torneo, y calcular y mostrar la puntuación de ítems (la suma) mientras se teclea.
@@ -71,7 +70,8 @@ Miembro del equipo de tab. (En fase 2, el juez desde su móvil con el mismo form
 - Margen (2 equipos): diferencia de puntuaciones globales, positiva para quien tiene más. No existe en actas de solo ganador.
 - Totales con puntos de orador: suma de las puntuaciones de los turnos puntuables de cada equipo. Debates de 4 equipos: puestos únicos 1–4; con ganador "por puntuación", mayor total = mejor puesto. Los turnos no puntuables no piden nota.
 - Puntos de equipo según la tabla de puntos por puesto del torneo.
-- Con acta de solo ganador no hay ítems, puntos de orador ni nominaciones.
+- Con solo puestos o con acta de solo ganador no hay ítems, puntos de orador ni nominaciones.
+- En debates de 4 equipos, un equipo que no se presenta queda 4.º.
 
 ## 6. Criterios de aceptación
 - **AC-005-01** — Dado un torneo por ítems con la hoja de 13 ítems de 0 a 5, cuando introduzco para "A favor" las notas 4, 4, 3, 5, 4, 3, 4, 4, 3, 4, 5, 4 y 3, entonces su puntuación de ítems es 50 y se muestra antes de guardar.
@@ -99,6 +99,7 @@ Miembro del equipo de tab. (En fase 2, el juez desde su móvil con el mismo form
 - **AC-005-23** — Dada una ronda con 10 debates y 10 boletas confirmadas, entonces el estado muestra 10/10 y se puede marcar la ronda como completada.
 - **AC-005-24** — Dada una boleta con un ítem fuera de rango, cuando guardo, entonces el foco va a un resumen de errores que indica qué ítem de qué equipo falla y qué rango se admite, con un enlace que lleva al campo.
 - **AC-005-25** — Usando solo el teclado, puedo introducir un acta completa del formato Académico (26 ítems, una falta y 7 nominaciones) y enviarla a confirmar.
+- **AC-005-26** — Dado un torneo de BP por solo puestos, cuando introduzco Cámara Alta a favor 2.º, Cámara Alta en contra 4.º, Cámara Baja a favor 1.º y Cámara Baja en contra 3.º y confirmo, entonces reciben 2, 0, 3 y 1 puntos de equipo y la boleta no tiene puntuaciones ni nominaciones; si pongo a dos equipos en el mismo puesto, se rechaza.
 
 ## 7. Casos límite
 - Dos personas introduciendo a la vez la boleta del mismo debate: la segunda ve que ya existe un borrador.
@@ -132,10 +133,12 @@ Miembro del equipo de tab. (En fase 2, el juez desde su móvil con el mismo form
 - [ ] Pedir un acta en blanco y una rellenada (sin nombres) de fase clasificatoria y de eliminatoria. — ADA
 - [ ] ¿Quieren doble control obligatorio? — ADA
 - [ ] Incomparecencia en la fase clasificatoria: ¿gana el rival, como en eliminatorias? ¿Con qué puntuación de ítems cuenta para los desempates? — ADA
-- [ ] **BP: cómo se puntúa está por definir** (falta el reglamento del último torneo de BP de ADA). Si puntúa por orador, vale el apartado "Puntos de orador" y faltan rango y paso. Si puntúa por ítems de equipo, el apartado "Ítems de equipo" está escrito para 2 equipos y habrá que ampliarlo a 4 (puestos en vez de ganador). Si es otra cosa, habrá que añadirla. — ADA
+- [x] BP: ¿cómo se puntúa? — Solo puestos (3-2-1-0), como en el último torneo de BP de ADA; los puntos de orador de 50 a 100 quedan como opción por torneo.
+- [ ] BP: en un torneo nacional hay nominaciones por equipos e individuales, pero no se sabe cómo se hacen. Hasta saberlo, la boleta de BP no las recoge. — ADA
 
 ## Historial
 - 2026-11-25 — creación.
 - 2026-11-26 — accesibilidad: AC-005-10 y requisito de errores accesibles.
 - 2026-12-02 — dependencias: se añade la 004, porque el voto individual (RF-005-09, AC-005-07) necesita el panel asignado.
-- 2026-12-02 — reescrita para coincidir con el reglamento del III Torneo Nacional: dos modos de puntuación (ítems de equipo y puntos de orador), hoja de ítems, avisos y faltas, nominaciones a mejor orador y a mejor intervención, acta de solo ganador y posiciones sorteadas en la sala. Se renumeran los RF y los AC; los ID citados en las entradas anteriores de este historial son los de la versión previa. La puntuación de BP queda por definir: el modo de puntos de orador se describe sin atarlo a BP.
+- 2026-12-02 — reescrita para coincidir con el reglamento del III Torneo Nacional: dos modos de puntuación (ítems de equipo y puntos de orador), hoja de ítems, avisos y faltas, nominaciones a mejor orador y a mejor intervención, acta de solo ganador y posiciones sorteadas en la sala. Se renumeran los RF y los AC; los ID citados en las entradas anteriores de este historial son los de la versión previa. La puntuación de BP quedó entonces por definir.
+- 2026-12-02 — BP definido: modo solo puestos (RF-005-12, AC-005-26); los puntos de orador quedan como opción.

@@ -17,8 +17,8 @@ La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Na
 
 | Parte | Contenido | Desarrollo (con IA) |
 |---|---|---|
-| **1 — Tabulación** | Specs 000–009: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas (hoja de ítems, faltas y nominaciones en Académico; la puntuación de BP está por definir), clasificaciones, premios individuales y break, web pública, **rondas eliminatorias** y valoración del feedback (mejor juez). | ~4 semanas + 1 semana de simulacro |
-| **Mejoras opcionales** | Specs 101, 102, 104, 105: boletas electrónicas, feedback ampliado desde el móvil, roles y permisos, exportación PDF/Excel. | ~1 semana |
+| **1 — Tabulación** | Specs 000–009: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas (hoja de ítems, faltas y nominaciones en Académico; solo puestos en BP, con puntos de orador opcionales), clasificaciones, premios individuales y break, web pública, **rondas eliminatorias** y valoración del feedback (mejor juez). | ~4 semanas + 1 semana de simulacro |
+| **Mejoras opcionales** | Specs 101, 102, 104, 105: boletas electrónicas (el juez rellena el acta en su móvil), valoración de jueces desde el móvil de cada equipo, roles y permisos, exportación PDF/Excel. | ~1 semana |
 | **2 — App de debatientes** | Specs 201–203 (backend) + app iOS/Android (Expo): cuentas, mi ronda, horario en vivo, avisos push, resultados, cronómetro. Publicación en tiendas. | ~4 semanas + beta + trámites de tiendas (3–6 semanas, en paralelo) |
 
 En las specs y en la documentación técnica estas partes se llaman **fases**: Parte 1 = fase 1 (specs 000–099), Mejoras opcionales = fase 2 (specs 100–199) y Parte 2 = fase 3 (specs 200–299).
@@ -68,7 +68,9 @@ Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py wa
 | 007 Publicación | 1 | borrador |
 | 008 Rondas eliminatorias | 1 | borrador |
 | 009 Valoración del feedback y mejor juez | 1 | borrador |
-| 101 Boletas electrónicas · 102 Feedback ampliado · 104 Roles · 105 Exportación | Mejoras | por escribir |
+| 101 Boletas electrónicas | Mejoras | borrador |
+| 102 Valoración de jueces desde el móvil | Mejoras | borrador |
+| 104 Roles · 105 Exportación | Mejoras | por escribir |
 | 201 Cuentas · 202 API · 203 Notificaciones y horario | 2 | por escribir |
 
 ## 6. Operación del Nacional (checklist)
@@ -136,7 +138,7 @@ Las specs están escritas sobre el **reglamento del III Torneo Nacional** (6 y 7
 18. ¿Nombres completos en la web pública?
 
 **British Parliament**
-19. La herramienta lleva BP porque ADA lo usa en otros torneos, pero **cómo se puntúa en BP está por definir**: el reglamento del Nacional no lo regula y el del último torneo de BP de ADA no se ha localizado. Hace falta ese reglamento (o que ADA lo describa): modo de puntuación (¿por orador, por ítems de equipo?), puntos por puesto, rango de notas, penalizaciones, desempates, panel y eliminatorias. Hasta entonces las specs solo fijan la estructura del formato (4 equipos, 8 turnos) y no suponen nada de su puntuación.
+19. BP queda definido con lo que hace ADA (solo puestos: 3, 2, 1 y 0 puntos) y, como opción, los puntos de orador de 50 a 100 del circuito. Falta saber: si hay nominaciones o premios individuales o por equipos en BP y cómo se deciden; tamaño de panel; si quieren eliminatorias y final de noveles.
 
 **Operativa**
 20. ¿Qué otros torneos organizan durante el año y con qué formato? ¿Participan menores en alguno? ¿Menores de 14?
@@ -154,7 +156,6 @@ Las specs están escritas sobre el **reglamento del III Torneo Nacional** (6 y 7
 | Calendario ajustado respecto al Nacional | Media | Alto | Empezar con margen (§3); si no llega, priorizar tabulación y dejar la app para el año siguiente. |
 | Trámites de tiendas lentos (D-U-N-S, verificación) | Media | Medio | Iniciarlos en la semana 0; cuentas a nombre de ADA. |
 | Algoritmo de emparejamiento BP más complejo de lo previsto | Media | Medio | Specs con propiedades verificables, Hypothesis y simulador. |
-| La puntuación de BP sigue sin definir cuando haya que empezar | Media | Medio | El Nacional es Académico: se aprueba y se entrega primero lo de Académico; lo específico de la puntuación de BP se cierra cuando haya reglamento, sin bloquear el Nacional. |
 | Un único desarrollador | Media | Alto | Documentación SDD completa y cláusula de continuidad (código a ADA si se deja de mantener). |
 | Mantenimiento anual de la app (Apple/Google cambian requisitos cada año) | Alta | Medio | Puesta a punto anual antes del Nacional; renovar la cuota de Apple a tiempo. |
 | Datos de menores | Media | Alto | Datos mínimos, modo iniciales, acuerdo RGPD, app solo 14+. |
