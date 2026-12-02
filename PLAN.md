@@ -3,7 +3,7 @@
 Plataforma de tabulación de debate en marca blanca. Primer cliente: Asociación de Debate de Alicante (ADA).
 
 Hoja de ruta del proyecto. Se actualiza al cerrar cada spec o hito.
-Última actualización: 2026-11-25 · Estado global: **planificación**
+Última actualización: 2026-12-02 · Estado global: **planificación**
 
 ## 1. Visión
 La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Nacional anual**, con una herramienta propia en español adaptada a sus formatos (**Académico** y **British Parliament**), que:
@@ -17,16 +17,18 @@ La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Na
 
 | Parte | Contenido | Desarrollo (con IA) |
 |---|---|---|
-| **1 — Tabulación** | Specs 000–008: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas, clasificaciones y break, web pública y **rondas eliminatorias**. | ~4 semanas + 1 semana de simulacro |
-| **Mejoras opcionales** | Specs 101, 102, 104, 105: boletas electrónicas, feedback a jueces, roles y permisos, exportación PDF/Excel. | ~1 semana |
+| **1 — Tabulación** | Specs 000–009: gestión de datos e importación, conflictos, emparejamientos suizos (Académico y BP), jueces y salas con arrastrar y soltar, boletas (hoja de ítems, faltas y nominaciones en Académico; la puntuación de BP está por definir), clasificaciones, premios individuales y break, web pública, **rondas eliminatorias** y valoración del feedback (mejor juez). | ~4 semanas + 1 semana de simulacro |
+| **Mejoras opcionales** | Specs 101, 102, 104, 105: boletas electrónicas, feedback ampliado desde el móvil, roles y permisos, exportación PDF/Excel. | ~1 semana |
 | **2 — App de debatientes** | Specs 201–203 (backend) + app iOS/Android (Expo): cuentas, mi ronda, horario en vivo, avisos push, resultados, cronómetro. Publicación en tiendas. | ~4 semanas + beta + trámites de tiendas (3–6 semanas, en paralelo) |
+
+En las specs y en la documentación técnica estas partes se llaman **fases**: Parte 1 = fase 1 (specs 000–099), Mejoras opcionales = fase 2 (specs 100–199) y Parte 2 = fase 3 (specs 200–299).
 
 ## 3. Calendario (relativo al Nacional = N)
 
 | Cuándo | Qué |
 |---|---|
-| Antes de empezar | Reunión con ADA: respuestas a §7, boletas en papel, hoja de inscripción, fecha del Nacional. Aprobación en junta. |
-| Semana 0 | Specs 000–008 aprobadas. Si hay app: ADA empieza el D-U-N-S y las cuentas de Apple y Google **ya**. |
+| Antes de empezar | Reunión con ADA: respuestas a §7, actas en papel, formularios de inscripción, fecha del Nacional. Aprobación en junta. |
+| Semana 0 | Specs 000–009 aprobadas. Si hay app: ADA empieza el D-U-N-S y las cuentas de Apple y Google **ya**. |
 | Semanas 1–4 | Parte 1. Demo a las 2 semanas (importación + emparejamientos) y a las 4 (torneo simulado completo). |
 | Semana 5 | Mejoras opcionales + **simulacro de torneo con socios** (todos los flujos, móviles reales). |
 | Semanas 6–9 | App (si se contrata). |
@@ -39,14 +41,18 @@ La Asociación de Debate de Alicante gestiona sus torneos, y en especial su **Na
 
 Inicio más tarde posible: **N − 14/16 semanas** con app; **N − 8 semanas** solo con tabulación.
 
+Referencia: el III Nacional fue el 6 y 7 de marzo de 2026. Si el IV repite fechas, N − 8 semanas cae a primeros de enero de 2027.
+
 ## 4. Hitos de la Parte 1
 
 | Hito | Semana | Contenido | Demo |
 |---|---|---|---|
 | H0 | 0 | Specs aprobadas, repo + CI, servidor de pruebas con HTTPS y copias. | Entorno online vacío. |
-| H1 | 1–2 | 000, 001, 002, 003: base, formatos, datos, importación, conflictos, emparejamientos. | Importar el último Nacional (anonimizado) y generar draws. |
-| H2 | 3–4 | 004, 005, 006, 007, 008: jueces y salas, boletas, clasificaciones, break, web pública, eliminatorias. | Torneo simulado completo hasta la final. |
+| H1 | 1–2 | 000, 001, 002, 003: base, formatos, datos, importación, conflictos, emparejamientos. | Importar el último Nacional (anonimizado) y generar draws: la ronda 1 con los datos importados y las siguientes con resultados simulados. |
+| H2 | 3–4 | 004, 005, 006, 007, 008, 009: jueces y salas, boletas, clasificaciones, break, web pública, eliminatorias, mejor juez. | Torneo simulado completo hasta la final, con premios individuales. |
 | H3 | 5 | Simulacro con socios, ajustes, manual y formación del tab. | Acta de aceptación. |
+
+Las specs dependen unas de otras casi en cadena (`python scripts/sdd_check.py waves`), así que el desarrollo en paralelo se organiza por capas dentro de cada spec, en oleadas y carriles: ver [docs/trabajo-paralelo.md](docs/trabajo-paralelo.md) y [specs/oleadas.toml](specs/oleadas.toml).
 
 ## 5. Estado de las specs
 
@@ -61,7 +67,8 @@ Inicio más tarde posible: **N − 14/16 semanas** con app; **N − 8 semanas** 
 | 006 Clasificaciones y break | 1 | borrador |
 | 007 Publicación | 1 | borrador |
 | 008 Rondas eliminatorias | 1 | borrador |
-| 101 Boletas electrónicas · 102 Feedback · 104 Roles · 105 Exportación | Mejoras | por escribir |
+| 009 Valoración del feedback y mejor juez | 1 | borrador |
+| 101 Boletas electrónicas · 102 Feedback ampliado · 104 Roles · 105 Exportación | Mejoras | por escribir |
 | 201 Cuentas · 202 API · 203 Notificaciones y horario | 2 | por escribir |
 
 ## 6. Operación del Nacional (checklist)
@@ -74,38 +81,80 @@ Inicio más tarde posible: **N − 14/16 semanas** con app; **N − 8 semanas** 
 - [ ] Wi-Fi de la sede comprobada; móvil con datos como respaldo para el tab.
 - [ ] Congelar cambios de código desde N − 3 semanas salvo correcciones.
 
-## 7. Preguntas abiertas para ADA (bloquean la aprobación de specs)
+## 7. Reglas de ADA: lo que ya se sabe y lo que falta
 
-**Formatos y puntuación**
-1. Rango y paso de los puntos de orador en Académico y en BP.
-2. En Académico: ¿se puntúan las preguntas cruzadas? ¿Cada persona hace un único turno? ¿Mínimo de oradores?
-3. ¿Se puntúa por criterios (rúbrica)? ¿Cuáles y con qué peso? Foto de la boleta en papel.
-4. ¿Empates permitidos? ¿El ganador lo deciden los puntos o lo declara el juez?
-5. Paneles: ¿consenso o voto individual? ¿Tamaño? ¿Jueces en prácticas?
-6. Orden oficial de desempates de equipos y oradores.
+Las specs están escritas sobre el **reglamento del III Torneo Nacional** (6 y 7 de marzo de 2026), que se cita por artículo. El detalle del formato está en [docs/glosario.md](docs/glosario.md#formatos-de-ada).
+
+### 7.1 Resuelto por el reglamento (confirmar que el IV Nacional será igual)
+
+| Tema | Lo que dice el reglamento | Art. |
+|---|---|---|
+| Formato | Académico: 2 equipos, A favor y En contra, 12 turnos | 15 |
+| Equipos | De 2 a 5 personas, intervienen al menos 2, una persona puede hacer varias intervenciones; capitán | 3, 4 |
+| Pregunta | La misma en todo el torneo | 5 |
+| Estructura | 4 rondas de fase clasificatoria por sistema suizo; pasan 8 a cuartos, semifinales y final | 8 |
+| Ronda 1 | Sorteo en directo en la reunión previa | 9 |
+| Posturas | En clasificatoria las asigna el sistema; en eliminatorias se sortean en la sala | 9, 10 |
+| Puntuación | Hoja de 13 ítems de 0 a 5 por equipo; no hay puntos por orador | 29 |
+| Decisión | Por consenso del panel; si no lo hay, decide el juez principal. Mínimo 2 jueces | 22, 26, 27 |
+| Penalizaciones | Avisos (2 = 1 falta leve), falta leve −3, falta grave −5, falta muy grave = debate perdido o descalificación | 34–37 |
+| Clasificación | Debates ganados → puntuación de ítems → enfrentamiento directo → menos faltas graves → menos leves → menos avisos | 11 |
+| Resultados | En clasificatoria hay feedback sin decir quién ha ganado | 12 |
+| Eliminatorias | Hoja de ítems no obligatoria; si un equipo no se presenta, gana el rival | 13, 25 |
+| Mejor orador | Los jueces nombran a los 3 mejores de cada debate (3, 2 y 1 puntos) | 30–33 |
+| Equipo ideal | Mejor de cada intervención principal (exposición inicial, dos refutaciones y conclusión) | 30–33 |
+| Mejor juez | Media de las valoraciones de 1 a 10 que los equipos dan a su feedback | 40 |
+
+### 7.2 Sigue abierto (bloquea la aprobación de specs)
 
 **Nacional**
-7. Fecha del próximo Nacional y formato que usa.
-8. Número de rondas preliminares, tamaño del break y rondas eliminatorias; categorías (noveles…).
-9. Reglas de eliminatorias: ¿quién elige posición? ¿Hay puntos de orador en eliminatorias? ¿Paneles de cuántos jueces?
-10. Método de emparejamiento (`slide`/`fold`), regla de pull-up, swing o bye, sembrado en ronda 1.
+1. Fecha y sedes del IV Nacional; número de equipos, jueces y salas a la vez.
+2. ¿Cambia algo del reglamento respecto al III (§7.1)?
+
+**Boleta y puntuación** (specs 000 y 005)
+3. ¿Gana siempre el equipo con más puntuación (ítems menos penalizaciones), o el jurado puede dar ganador al que tiene menos? ¿Qué pasa si empatan?
+4. ¿Cada ítem es un entero de 0 a 5 o admite medios puntos? ¿Una hoja consensuada por equipo, o una por juez y se hace media?
+5. Dos avisos son una falta leve: ¿dentro del mismo debate o acumulados en el torneo?
+6. Con una falta muy grave, ¿qué se apunta en el acta? ¿Quién decide entre debate perdido y descalificación?
+7. Acta en blanco y una rellenada (sin nombres), de clasificatoria y de eliminatoria; ficha de equipo.
+
+**Clasificación y premios** (specs 006 y 009)
+8. La "puntuación de ítems" de la clasificación, ¿es antes o después de restar las penalizaciones?
+9. ¿El equipo ideal es la persona más nominada en cada intervención? ¿Se publican estas clasificaciones o solo los premiados?
+10. Mejor juez: ¿cómo se recogen hoy las valoraciones? ¿Mínimo de rondas para optar al premio? ¿Desempate?
+
+**Emparejamiento y jueces** (specs 003 y 004)
+11. "Sistema suizo" sin más detalle: método dentro del grupo con las mismas victorias, regla de pull-up, ¿se evita repetir rival y enfrentar a la misma universidad?
+12. El sorteo de la ronda 1, ¿lo hace la herramienta o se teclea?
+13. Número impar de equipos: ¿equipo comodín o bye? Si hay bye, ¿cuenta como victoria y con qué puntuación?
+14. ¿Siempre 2 jueces en clasificatoria? ¿Cuántos en eliminatorias? ¿Cómo se elige al juez principal? ¿Tienen a los jueces ordenados por nivel (escala)? ¿Jueces en prácticas?
+15. ¿Las salas tienen prioridad (mejores aulas) o da igual?
+
+**Eliminatorias y publicación** (specs 007 y 008)
+16. Si no se usa hoja de ítems en eliminatorias, ¿el acta recoge solo el ganador? Cruces de cuartos (1.º–8.º…); si un clasificado se retira, ¿entra el noveno?
+17. ¿Cuándo se publican resultados y clasificación de la fase clasificatoria? ¿Se publican los ítems y las faltas de cada equipo?
+18. ¿Nombres completos en la web pública?
+
+**British Parliament**
+19. La herramienta lleva BP porque ADA lo usa en otros torneos, pero **cómo se puntúa en BP está por definir**: el reglamento del Nacional no lo regula y el del último torneo de BP de ADA no se ha localizado. Hace falta ese reglamento (o que ADA lo describa): modo de puntuación (¿por orador, por ítems de equipo?), puntos por puesto, rango de notas, penalizaciones, desempates, panel y eliminatorias. Hasta entonces las specs solo fijan la estructura del formato (4 equipos, 8 turnos) y no suponen nada de su puntuación.
 
 **Operativa**
-11. ¿Otros torneos durante el año (ligas, torneos internos)?
-12. ¿Qué usan hoy (Tabbycat, Excel, papel)? ¿Qué les duele más?
-13. ¿Participan menores? ¿Menores de 14?
-14. Hoja de inscripción del último Nacional (anonimizada) y si recogen conflictos.
-15. Dominio o subdominio; persona de contacto.
+20. ¿Qué otros torneos organizan durante el año y con qué formato? ¿Participan menores en alguno? ¿Menores de 14?
+21. ¿Qué usan hoy (Tabbycat, Excel, papel)? ¿Qué les duele más?
+22. Formularios de inscripción de equipos y de jueces (sin datos personales) y si recogen incompatibilidades.
+23. Dominio o subdominio; persona de contacto; logo en alta resolución (claro y oscuro), colores y nombre visible.
+24. ¿Doble control obligatorio al confirmar actas?
 
 ## 8. Riesgos
 
 | Riesgo | Prob. | Impacto | Mitigación |
 |---|---|---|---|
 | El Nacional es la única prueba real del año: un fallo se ve mucho | Media | Alto | Simulacro con socios, prueba de carga, plan B en papel, copias cada hora, soporte en directo. |
-| Reglas de ADA poco definidas | Alta | Medio | Resolver §7 antes de empezar; reglas configurables. |
+| El reglamento del IV Nacional cambia respecto al III, o deja huecos (§7.2) | Media | Medio | Specs escritas sobre el reglamento del III; resolver §7.2 antes de empezar; reglas configurables por torneo. |
 | Calendario ajustado respecto al Nacional | Media | Alto | Empezar con margen (§3); si no llega, priorizar tabulación y dejar la app para el año siguiente. |
 | Trámites de tiendas lentos (D-U-N-S, verificación) | Media | Medio | Iniciarlos en la semana 0; cuentas a nombre de ADA. |
 | Algoritmo de emparejamiento BP más complejo de lo previsto | Media | Medio | Specs con propiedades verificables, Hypothesis y simulador. |
+| La puntuación de BP sigue sin definir cuando haya que empezar | Media | Medio | El Nacional es Académico: se aprueba y se entrega primero lo de Académico; lo específico de la puntuación de BP se cierra cuando haya reglamento, sin bloquear el Nacional. |
 | Un único desarrollador | Media | Alto | Documentación SDD completa y cláusula de continuidad (código a ADA si se deja de mantener). |
 | Mantenimiento anual de la app (Apple/Google cambian requisitos cada año) | Alta | Medio | Puesta a punto anual antes del Nacional; renovar la cuota de Apple a tiempo. |
 | Datos de menores | Media | Alto | Datos mínimos, modo iniciales, acuerdo RGPD, app solo 14+. |
@@ -113,8 +162,9 @@ Inicio más tarde posible: **N − 14/16 semanas** con app; **N − 8 semanas** 
 ## 9. Próximos pasos
 1. Presentar el proyecto a la junta de ADA.
 2. Reunión para responder a §7 y conseguir boletas, hoja de inscripción y la fecha del Nacional.
-3. Actualizar las specs 000–008 con las respuestas y pasarlas a "en revisión".
-4. Inicializar Git y crear el esqueleto (spec 000) tras la aprobación. Al crear el repositorio:
-   - `git config core.hooksPath .githooks` y `user.email` con el email anónimo de GitHub;
-   - en GitHub, activar **Secret scanning** y **Push protection** (gratis en repos públicos), y en tu cuenta, "Keep my email addresses private" y "Block command line pushes that expose my email";
-   - el primer push, solo cuando `python scripts/check_leaks.py --tree` salga limpio.
+3. Actualizar las specs 000–009 con las respuestas y pasarlas a "en revisión".
+4. Crear el esqueleto (spec 000) tras la aprobación. El repositorio ya existe y es público. Protecciones:
+   - [x] `git config core.hooksPath .githooks` y `user.email` con el email anónimo de GitHub (repetir en cada clon nuevo);
+   - [x] primer push con `python scripts/check_leaks.py --tree` limpio;
+   - [x] en el repositorio de GitHub, **Secret Protection** y **Push protection** activados (gratis en repos públicos);
+   - [x] en la cuenta de GitHub, "Keep my email addresses private" activado. "Block command line pushes that expose my email" no se activa: vale para toda la cuenta y bloquearía otros repositorios del autor que sí usan un email público. En este repositorio lo cubre `scripts/check_leaks.py`, que bloquea cualquier commit o push con un email de autor que no sea el anónimo de GitHub.

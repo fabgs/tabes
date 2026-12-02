@@ -31,7 +31,11 @@ Quién puede hacer qué; qué acciones se registran.
 
 ## 8. Impacto en documentación
 
+## 8 bis. Reparto para trabajo en paralelo
+Qué carpetas son solo de esta spec, qué ficheros compartidos necesita que toque el integrador (settings, URLs, navegación, `docs/modelo-datos.md`) y qué interfaces usan otras specs (firmas y dataclasses que no deben cambiar sin avisar). Ver `docs/trabajo-paralelo.md`.
+
 ## 9. Checklist de constitución
 - [ ] I Spec aprobada · [ ] II Invariantes en BD · [ ] III Determinismo y tests · [ ] IV Propuesta editable, avisos visibles
 - [ ] V Publicación explícita · [ ] VI Auditoría · [ ] VII Sin dependencias nuevas (o ADR) · [ ] VIII Privacidad
-- [ ] IX Ligero en móvil · [ ] X Cadenas traducibles · [ ] XI AC con tests · [ ] XII Sin código AGPL
+- [ ] IX Ligero en móvil · [ ] X Cadenas traducibles · [ ] XI AC con tests · [ ] XII Licencias compatibles y `NOTICE` al día
+- [ ] XIII Accesibilidad WCAG 2.2 AA

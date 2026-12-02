@@ -18,7 +18,7 @@ Que cada debatiente tenga en el bolsillo lo que necesita durante un torneo (dón
 | 3 | **Notificaciones push** (ver §3). | El motivo principal de la app. |
 | 4 | **Horario en vivo** del torneo con los cambios resaltados. | Retrasos y cambios de hora sin depender de un grupo de WhatsApp. |
 | 5 | **Tablón de avisos**: historial de todas las notificaciones recibidas. | Lo que se perdió por tener el móvil en silencio. |
-| 6 | **Resultados y clasificaciones** publicados; mis puntuaciones de orador cuando el torneo las publique. | |
+| 6 | **Resultados y clasificaciones** publicados; mis puntuaciones (de equipo o de orador, según el formato) cuando el torneo las publique. | |
 | 7 | **Cronómetro de debate** integrado, sin conexión, con los formatos de ADA (Académico y BP) y avisos por vibración. | Reutiliza la lógica del cronómetro web de ADA; útil también para entrenar. |
 | 8 | **Perfil**: mi equipo, mi institución, mis torneos. | |
 

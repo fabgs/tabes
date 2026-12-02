@@ -14,7 +14,7 @@ flowchart LR
         WEB[Django + Gunicorn<br/>web tab + web pública + API]
         WORKER[Worker Celery<br/>fase 2/3]
         PG[(PostgreSQL 17)]
-        REDIS[(Redis<br/>caché + cola)]
+        REDIS[(Valkey<br/>caché + cola)]
         BK[Cron de copias<br/>pg_dump + restic]
     end
     STORE[(Almacenamiento externo<br/>copias cifradas)]
@@ -49,7 +49,7 @@ Un único proyecto Django sirve tres superficies: la **herramienta de tab** (aut
 | Excel/CSV | `openpyxl` + `csv` estándar | Importación (fase 1) y exportación (fase 2). |
 | PDF | WeasyPrint | Exportación (fase 2). |
 | Algoritmos | `networkx` (emparejamiento de coste mínimo), `scipy.optimize.linear_sum_assignment` (asignación húngara) | Algoritmos probados en vez de heurísticas caseras. |
-| Caché y cola | Redis 7 + Celery (cola desde fase 2/3) | Caché compartida de páginas públicas; envíos push asíncronos. |
+| Caché y cola | Valkey (compatible con Redis; ADR 011) + Celery (cola desde fase 2/3) | Caché compartida de páginas públicas; envíos push asíncronos. |
 | API | Django REST Framework + drf-spectacular (OpenAPI) | Contrato tipado para la app; cliente TS generado. |
 | Dependencias | uv | Rápido y reproducible (`uv.lock`). |
 | Calidad | ruff (lint + formato), mypy + django-stubs, pytest, pytest-django, factory_boy, Hypothesis, Playwright | |
@@ -62,7 +62,7 @@ Un único proyecto Django sirve tres superficies: la **herramienta de tab** (aut
 ## 3. Estructura del código (prevista)
 
 ```
-ada-tabulacion/
+tabes/
 ├── config/                 # settings/{base,dev,prod}.py, urls.py, wsgi.py, celery.py
 ├── apps/
 │   ├── core/               # Organization, Person, User, AuditLog, utilidades comunes
@@ -71,8 +71,9 @@ ada-tabulacion/
 │   ├── conflicts/          # Conflictos
 │   ├── draw/               # Debate, DebateTeam · engine/ (emparejamientos puros)
 │   ├── allocation/         # DebateAdjudicator · engine/ (asignación de jueces y salas)
-│   ├── results/            # Ballot, hojas, agregados, validación
-│   ├── standings/          # Métricas, desempates, break
+│   ├── results/            # Ballot, hojas, penalizaciones, nominaciones, agregados, validación
+│   ├── standings/          # Métricas, desempates, clasificaciones individuales, break
+│   ├── feedback/           # FeedbackScore: valoración del feedback y clasificación de jueces
 │   ├── public/             # Vistas públicas cacheadas, modo proyector
 │   ├── api/                # Fase 3: API REST para la app
 │   └── notifications/      # Fase 3: dispositivos, avisos, push
@@ -91,9 +92,9 @@ Dentro de cada app: `models.py`, `services/` (casos de uso con transacciones y a
 - **Motores puros**: `draw.engine` y `allocation.engine` reciben estructuras inmutables (equipos, historial, conflictos, configuración, semilla) y devuelven una propuesta. Se testean sin base de datos y con Hypothesis.
 - **Transacciones**: generar draw, guardar asignaciones y confirmar boletas ocurren en `transaction.atomic` con `select_for_update` o bloqueo optimista (`version`).
 - **HTMX**: formularios y tablas se actualizan por fragmentos; el tablero de jueces usa SortableJS y envía cada movimiento al servidor (autoguardado); si el `version` no coincide, se avisa y se recarga.
-- **Publicación**: las vistas públicas se cachean en Redis por torneo y ronda; publicar o despublicar invalida la caché. Las páginas incluyen sondeo ligero (HTMX cada 30 s) para mostrar "hay una versión nueva".
+- **Publicación**: las vistas públicas se cachean en Valkey por torneo y ronda; publicar o despublicar invalida la caché. Las páginas incluyen sondeo ligero (HTMX cada 30 s) para mostrar "hay una versión nueva".
 - **Configuración**: listas de reglas en `JSONB` validadas con esquemas (pydantic) al guardar.
-- **Accesibilidad (WCAG 2.2 AA)**: componentes base en plantillas (campo de formulario con error, tabla, aviso, diálogo, selección por clic para el tablero) que ya cumplen y se reutilizan en todas las apps. Una región `aria-live` común recibe los mensajes de HTMX; tras cada intercambio, el foco va al elemento nuevo cuando la acción lo pide. El tema de cada organización calcula el color del texto sobre sus colores. Comprobación automática en los tests e2e de Playwright con una herramienta pendiente de ADR (p. ej. axe-core, MPL-2.0), que se decide antes de la spec 000.
+- **Accesibilidad (WCAG 2.2 AA)**: componentes base en plantillas (campo de formulario con error, tabla, aviso, diálogo, selección por clic para el tablero) que ya cumplen y se reutilizan en todas las apps. Una región `aria-live` común recibe los mensajes de HTMX; tras cada intercambio, el foco va al elemento nuevo cuando la acción lo pide. El tema de cada organización calcula el color del texto sobre sus colores. Comprobación automática en los tests e2e de Playwright con axe-core (ADR 012).
 
 ## 5. Algoritmos (enfoque)
 
@@ -101,13 +102,13 @@ Detalle y criterios en las specs 003 y 004; aquí solo la estrategia.
 
 - **Emparejamiento 2 equipos (Académico)**: brackets por puntos; pull-ups según regla configurada; emparejamiento de coste mínimo sobre todo el campo (`networkx.min_weight_matching`) donde el coste penaliza diferencia de bracket, revanchas (muy alto), misma institución y desequilibrio de posiciones. Asignación de lado por historial de posiciones.
 - **Emparejamiento BP**: brackets por puntos en grupos de 4 con pull-ups; asignación simultánea de equipos a salas y posiciones con el método húngaro minimizando el coste de desequilibrio de posiciones (`squared` o `entropy`).
-- **Asignación de jueces**: ordenar debates por importancia; asignación húngara de presidentes (mejores notas a debates más importantes) con coste infinito para conflictos duros y penalización por "ya vio a este equipo"; después vocales y jueces en prácticas.
+- **Asignación de jueces**: ordenar debates por importancia; asignación húngara de jueces principales (mejores notas a debates más importantes) con coste infinito para conflictos duros y penalización por "ya vio a este equipo"; después vocales y jueces en prácticas.
 - **Salas**: asignación por prioridad de sala frente a importancia del debate, respetando accesibilidad.
 
 ## 6. Despliegue e infraestructura
 
 - **Entornos**: `dev` (local con Docker Compose), `staging` (mismo servidor, otro proyecto Compose y subdominio) y `prod`.
-- **Contenedores**: `caddy`, `web` (Gunicorn, 3–5 workers), `db` (PostgreSQL), `redis`, `worker` (fase 2/3), `backup` (cron).
+- **Contenedores**: `caddy`, `web` (Gunicorn, 3–5 workers), `db` (PostgreSQL), `valkey`, `worker` (fase 2/3), `backup` (cron).
 - **Dominio**: subdominio del dominio de ADA (p. ej. `tab.<dominio-ada>`), sin coste adicional.
 - **Perfil de carga**: un Nacional al año (2–3 días con 100–250 personas a la vez) y uso residual el resto del año. Por eso: **servidor pequeño todo el año y refuerzo puntual para el Nacional**, en vez de pagar todo el año por el pico.
 - **Proveedor**: cualquier VPS de la UE. Base: 2 vCPU / 4 GB RAM / 40 GB SSD. Opciones a nov. 2026: OVHcloud VPS-1 (desde 3,81 €/mes), Hetzner CX23 (5,99 €/mes, disponibilidad intermitente). Todo está dockerizado, así que cambiar de proveedor cuesta horas, no semanas.
@@ -117,8 +118,8 @@ Detalle y criterios en las specs 003 y 004; aquí solo la estrategia.
 ## 7. Dimensionado (objetivo: 250 usuarios simultáneos, diseño para 500)
 
 - **Pico real**: cuando se publica el draw, todo el torneo recarga a la vez. 250 personas × 2–3 peticiones en ~10 s ≈ 50–75 peticiones/s durante unos segundos.
-- **Capacidad**: una página pública servida desde caché Redis cuesta pocos milisegundos; 4 workers Gunicorn en 2 vCPU atienden con holgura varios cientos de peticiones/s cacheadas. La herramienta de tab la usan 2–6 personas: carga despreciable.
-- **Memoria (4 GB)**: PostgreSQL ~1 GB, 4 workers × ~150 MB, Redis < 100 MB, Caddy y sistema ~500 MB. Margen amplio.
+- **Capacidad**: una página pública servida desde la caché (Valkey) cuesta pocos milisegundos; 4 workers Gunicorn en 2 vCPU atienden con holgura varios cientos de peticiones/s cacheadas. La herramienta de tab la usan 2–6 personas: carga despreciable.
+- **Memoria (4 GB)**: PostgreSQL ~1 GB, 4 workers × ~150 MB, Valkey < 100 MB, Caddy y sistema ~500 MB. Margen amplio.
 - **Datos**: un torneo de 20 equipos y 6 rondas genera unos pocos miles de filas. Decenas de torneos al año caben en menos de 1 GB.
 - **Push (fase 3)**: 250 dispositivos = 3 peticiones de lote a Expo (100 mensajes por petición). Trivial.
 - **Resto del año**: carga prácticamente nula; el servidor base va sobrado.
@@ -165,5 +166,7 @@ Plan B en directo: draw imprimible desde el navegador (CSS de impresión) y expo
 | 006 | VPS pequeño + Docker Compose todo el año, con refuerzo puntual para el Nacional | VPS grande todo el año (se paga el pico 362 días sin uso); PaaS (Render, Railway): más caro a igualdad de recursos y con dependencia del proveedor. |
 | 007 | Expo / React Native para la app | Flutter (otro lenguaje); nativo doble (coste ×2); PWA (más barata, pero no está en las tiendas y las notificaciones en iOS exigen instalarla en la pantalla de inicio). |
 | 008 | Diseño propio, sin partir de un fork de Tabbycat | Hacer fork de Tabbycat: su modelo es por torneo (sin identidad global ni marca blanca). Como TabES también es AGPL, se puede reutilizar código puntual de Tabbycat con atribución. |
-| 010 | Código abierto: AGPL-3.0-or-later en la web, MIT en la app | Privativo (no serviría de portfolio público y complica la continuidad para ADA); MIT en todo (permitiría a terceros cerrarlo y ofrecerlo como servicio); GPL en la app (problemas con los términos de App Store). |
 | 009 | Marca blanca por organización, resuelta por dominio, con tema en variables CSS | Una instalación o un fork por cliente (multiplica el mantenimiento); marca fija de ADA (impediría ofrecer TabES a otras asociaciones). |
+| 010 | Código abierto: AGPL-3.0-or-later en la web, MIT en la app | Privativo (no serviría de portfolio público y complica la continuidad para ADA); MIT en todo (permitiría a terceros cerrarlo y ofrecerlo como servicio); GPL en la app (problemas con los términos de App Store). |
+| 011 | Valkey como caché y cola, en lugar de Redis | Redis: su licencia ha cambiado varias veces y la constitución (XII) pide evitar dudas. Valkey es BSD y habla el mismo protocolo, así que la caché de Django y Celery funcionan igual. La versión se fija en el plan de la spec 000. |
+| 012 | Accesibilidad automática con axe-core (MPL-2.0) en los tests e2e de Playwright | Pa11y (necesita Node en los tests y por dentro usa axe-core o HTML_CodeSniffer); Lighthouse (también usa axe-core y está pensado para auditorías sueltas, no para comprobar cada página en un test); solo revisión manual (no se sostiene en cada cambio). MPL-2.0 es compatible con AGPL-3.0 y la herramienta solo se usa en tests, no se distribuye con la web. El paquete que la integra con Playwright se elige en el plan de la spec 000, comprobando su licencia. |

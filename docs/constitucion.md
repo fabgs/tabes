@@ -41,8 +41,8 @@ Cada criterio de aceptación de una spec tiene al menos un test que lo referenci
 
 ## XII. Código abierto y repositorio público
 TabES es software libre: la plataforma web, bajo **AGPL-3.0-or-later** (ver `LICENSE` y `NOTICE`); la app móvil, bajo **MIT**. El repositorio es público. Por eso:
-- **Dependencias de la web**: compatibles con AGPL-3.0 (MIT, BSD, Apache-2.0, ISC, PSF, LGPL, GPL-3.0, AGPL-3.0). Nada con licencia privativa ni incompatible (p. ej. GPL-2.0-only, SSPL).
-- Los servicios que se ejecutan aparte y sin modificar (PostgreSQL, Redis) no cuentan como dependencias a efectos de licencia. Para la caché se prefiere **Valkey** (BSD, compatible con Redis) para evitar dudas.
+- **Dependencias de la web**: compatibles con AGPL-3.0 (MIT, BSD, Apache-2.0, ISC, PSF, MPL-2.0, LGPL, GPL-3.0, AGPL-3.0). Nada con licencia privativa ni incompatible (p. ej. GPL-2.0-only, SSPL).
+- Los servicios que se ejecutan aparte y sin modificar (PostgreSQL, la caché) no cuentan como dependencias a efectos de licencia. Para la caché se usa **Valkey** (BSD, compatible con Redis) para evitar dudas.
 - **Dependencias de la app**: solo permisivas (MIT, BSD, Apache-2.0, ISC), porque se distribuye por App Store y Google Play.
 - Se puede reutilizar código de proyectos compatibles (incluido Tabbycat, AGPL-3.0) **conservando su aviso de copyright** y anotándolo en `NOTICE`.
 - **Nunca** se suben al repositorio secretos, copias de la base de datos ni datos reales de participantes. Los datos de ejemplo y los fixtures son inventados.
