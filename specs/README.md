@@ -44,6 +44,7 @@ El estado de cada spec se lleva en un solo sitio: la tabla §5 de [PLAN.md](../P
 | [101 Boletas electrónicas](101-boletas-electronicas/spec.md) | 2 (mejoras opcionales) |
 | [102 Valoración de jueces desde el móvil](102-valoracion-desde-movil/spec.md) | 2 (mejoras opcionales) |
 | 104 Roles · 105 Exportación | Mejoras opcionales (por escribir) |
+| [106 Estadísticas de uso](106-estadisticas-uso/spec.md) | 2 (mejoras opcionales) |
 | 201 Cuentas de debatientes · 202 API para la app · 203 Notificaciones y horario | 3 (por escribir) |
 
 ## Comprobación automática
