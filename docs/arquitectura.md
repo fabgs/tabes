@@ -75,6 +75,7 @@ tabes/
 │   ├── standings/          # Métricas, desempates, clasificaciones individuales, break
 │   ├── feedback/           # FeedbackScore: valoración del feedback y clasificación de jueces
 │   ├── public/             # Vistas públicas cacheadas, modo proyector
+│   ├── usage/              # Estadísticas de uso: recuentos por franja, sin datos personales
 │   ├── api/                # Fase 3: API REST para la app
 │   └── notifications/      # Fase 3: dispositivos, avisos, push
 ├── templates/  static/
@@ -154,7 +155,7 @@ Plan B en directo: draw imprimible desde el navegador (CSS de impresión) y expo
 - Web pública: opción de mostrar solo iniciales y de no indexar en buscadores.
 - Servidores y copias en la UE.
 - Derecho de supresión: borrado o anonimización de `Person` conservando la integridad de resultados históricos.
-- Estadísticas de uso (spec 106): solo totales, sin cookies, sin servicios de terceros y sin guardar direcciones de red. Los registros de acceso del servidor que las contengan se borran en un plazo corto.
+- Estadísticas de uso (spec 010): solo totales, sin cookies, sin servicios de terceros y sin guardar direcciones de red. Los registros de acceso del servidor que las contengan se borran en un plazo corto.
 
 ## 11. Decisiones de arquitectura (ADR)
 
