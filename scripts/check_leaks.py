@@ -244,10 +244,26 @@ def mask(value: str) -> str:
     return f"{value[:2]}… ({len(value)} car.)"
 
 
+def main_worktree(root: Path) -> Path | None:
+    """Raíz del clon principal cuando `root` es un worktree secundario (p. ej. un carril)."""
+    r = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=root, capture_output=True
+    )
+    if r.returncode != 0:
+        return None
+    common = Path(r.stdout.decode("utf-8", errors="replace").strip())
+    return common.parent if common.name == ".git" else None
+
+
 def load_denylist(root: Path) -> list[str]:
+    # La lista privada no está versionada, así que un worktree secundario no la tiene:
+    # se usa la del clon principal para que los carriles pasen la misma comprobación.
     path = root / DENYLIST_FILE
     if not path.is_file():
-        return []
+        main = main_worktree(root)
+        if main is None or not (main / DENYLIST_FILE).is_file():
+            return []
+        path = main / DENYLIST_FILE
     items = []
     for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
         item = raw.strip()
