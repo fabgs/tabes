@@ -135,7 +135,7 @@ Las specs están escritas sobre el **reglamento del III Torneo Nacional** (6 y 7
 
 **Emparejamiento y jueces** (specs 003 y 004)
 11. "Sistema suizo" sin más detalle: método dentro del grupo con las mismas victorias, regla de pull-up, ¿se evita repetir rival y enfrentar a la misma universidad?
-12. El sorteo de la ronda 1 se hace con la ruleta de la herramienta: ¿el primero que sale va a favor y el segundo en contra? ¿Se aparta a los equipos de la misma universidad?
+12. El sorteo de la ronda 1 se hace con la ruleta de la herramienta, primero todos los "A favor" y después todos los "En contra": al sortear el rival, ¿se aparta a los equipos de la misma universidad?
 13. Número impar de equipos: ¿equipo comodín o bye? Si hay bye, ¿cuenta como victoria y con qué puntuación?
 14. ¿Siempre 2 jueces en clasificatoria? ¿Cuántos en eliminatorias? ¿Cómo se elige al juez principal? ¿Tienen a los jueces ordenados por nivel (escala)? ¿Jueces en prácticas?
 15. ¿Las salas tienen prioridad (mejores aulas) o da igual?

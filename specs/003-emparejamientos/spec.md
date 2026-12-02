@@ -50,9 +50,9 @@ Miembro del equipo de tab.
 
 ### Sorteo en directo de la ronda 1 (ruleta)
 - **RF-003-19** — En la primera ronda, el sistema deberá permitir hacer el sorteo en directo con una ruleta: muestra los equipos disponibles que aún no han salido, y cada tirada saca uno, que deja de estar en la ruleta.
-- **RF-003-20** — Los equipos deberán ocupar los debates por orden de salida: el primero, la primera posición del debate 1; el siguiente, la segunda; y así hasta llenar cada debate con `teams_per_debate` equipos.
+- **RF-003-20** — Los equipos deberán ocupar los debates posición a posición: primero sale el equipo de la primera posición de cada debate, por orden (debate 1, debate 2…), y después, de la misma forma, el de la segunda, hasta llenar las `teams_per_debate` posiciones. En Académico salen primero todos los "A favor" y después todos los "En contra".
 - **RF-003-21** — En cada tirada, todos los equipos que están en la ruleta deberán tener la misma probabilidad de salir. Las tiradas deberán salir de la semilla guardada de la ronda (RF-003-05).
-- **RF-003-22** — Si `avoid_same_institution` está activo, al sortear los rivales de un debate la ruleta no deberá incluir a los equipos de una institución que ya está en ese debate, siempre que queden otros. Los equipos apartados en esa tirada deberán verse como tales.
+- **RF-003-22** — Si `avoid_same_institution` está activo, al sortear un equipo para un debate que ya tiene alguno, la ruleta no deberá incluir a los equipos de una institución que ya está en ese debate, siempre que queden otros. Los equipos apartados en esa tirada deberán verse como tales.
 - **RF-003-23** — El sistema deberá ofrecer una vista del sorteo pensada para proyectarla o compartirla por videollamada: solo la ruleta, el equipo que acaba de salir y los debates ya formados, con la identidad de la organización y sin menús ni otros datos del tab.
 - **RF-003-24** — Cada tirada deberá guardarse en el momento. Si se recarga la página o se corta la conexión, el sorteo deberá continuar donde estaba.
 - **RF-003-25** — No se deberá poder deshacer ni repetir una tirada suelta. El tab deberá poder empezar el sorteo de nuevo, con confirmación; cada reinicio queda en auditoría.
@@ -83,10 +83,10 @@ Miembro del equipo de tab.
 - **AC-003-10** — Dado un draw confirmado, cuando intercambio dos equipos, entonces el cambio queda en el log de auditoría con el estado anterior.
 - **AC-003-11** — Dado cualquier draw generado o editado, entonces nunca hay un equipo en dos debates de la misma ronda (garantizado por la BD).
 - **AC-003-12** — Dados 20 equipos y un sorteo de la ronda 1 hecho en la reunión previa, cuando introduzco a mano 9 de los 10 debates e intento confirmar, entonces no se confirma y se indica qué 2 equipos faltan por emparejar; al añadir el décimo debate, se confirma.
-- **AC-003-13** — Dados 20 equipos disponibles en Académico, cuando hago el sorteo con la ruleta, entonces tras 20 tiradas la ruleta está vacía, hay 10 debates, el 1.º y el 2.º equipo en salir forman el debate 1 ("A favor" y "En contra", por ese orden), cada equipo aparece una vez y el draw queda sin confirmar.
+- **AC-003-13** — Dados 20 equipos disponibles en Académico, cuando hago el sorteo con la ruleta, entonces los 10 primeros equipos en salir son los "A favor" de los debates 1 a 10, por ese orden, y los 10 siguientes, sus "En contra"; tras 20 tiradas la ruleta está vacía, cada equipo aparece una vez y el draw queda sin confirmar.
 - **AC-003-14** — Dados 20 equipos, en 10 000 sorteos con semillas distintas, cada equipo sale en la primera tirada entre el 4 % y el 6 % de las veces; y repitiendo el sorteo con la semilla 42 y los mismos equipos, el orden de salida es idéntico.
-- **AC-003-15** — Dado `avoid_same_institution` activo y un equipo de la Universidad 1 recién salido como "A favor", cuando giro para su rival, entonces los demás equipos de la Universidad 1 se ven apartados y no pueden salir; en la tirada siguiente vuelven a la ruleta.
-- **AC-003-16** — Dado un sorteo de 20 equipos con 6 tiradas hechas, cuando recargo la página, entonces se ven los 3 debates ya formados y la ruleta con los 14 equipos restantes.
+- **AC-003-15** — Dado `avoid_same_institution` activo y un equipo de la Universidad 1 como "A favor" del debate 3, cuando giro para el "En contra" del debate 3, entonces los demás equipos de la Universidad 1 se ven apartados y no pueden salir; en la tirada siguiente vuelven a la ruleta.
+- **AC-003-16** — Dado un sorteo de 20 equipos con 6 tiradas hechas, cuando recargo la página, entonces se ven los "A favor" de los debates 1 a 6 y la ruleta con los 14 equipos restantes.
 - **AC-003-17** — Dado un sorteo con 6 tiradas hechas, entonces no hay forma de deshacer la última; cuando lo empiezo de nuevo y lo confirmo, la ruleta vuelve a tener 20 equipos y el reinicio aparece en auditoría.
 - **AC-003-18** — Dada la vista del sorteo, entonces solo muestra la ruleta, el equipo que acaba de salir y los debates formados, sin menús del tab; el equipo que sale aparece también en texto y se anuncia a un lector de pantalla; y con la preferencia de movimiento reducido aparece sin giro.
 
@@ -95,7 +95,7 @@ Miembro del equipo de tab.
 - Institución con más de la mitad de los equipos: se generan choques inevitables y se avisa.
 - Equipo retirado a mitad de torneo: deja de contar; si queda número impar, aplica RF-003-10.
 - Equipo que entra tarde (sin resultados en rondas previas): empieza en el bracket de 0 puntos.
-- Los dos últimos equipos de la ruleta son de la misma institución: se enfrentan, el debate lleva el aviso y el tab puede intercambiarlos después.
+- El último equipo que queda en la ruleta es de la misma institución que el que ya está en el último debate: se enfrentan, el debate lleva el aviso y el tab puede intercambiarlos después.
 - Un equipo se retira con el sorteo a medias: se empieza de nuevo.
 - Más de 40 equipos: los nombres no caben en la ruleta; se muestran abreviados, con la lista completa al lado.
 
@@ -115,7 +115,7 @@ Miembro del equipo de tab.
 ## 10. Preguntas abiertas
 - [x] ¿Hay sembrado (cabezas de serie) en la ronda 1? — No en el Nacional: la ronda 1 se sortea en directo en la reunión previa (reglamento del III Torneo Nacional, art. 9). El sembrado queda como opción.
 - [x] El sorteo de la ronda 1, ¿lo hace la herramienta en directo o se hace a mano y se teclea? — En directo, con una ruleta que se comparte por videollamada con los equipos; hasta ahora se hacía con una ruleta de una web externa. Introducirlo a mano sigue siendo posible.
-- [ ] En la ruleta, ¿el primer equipo que sale va "A favor" y el segundo "En contra", o las posiciones se sortean aparte? Supuesto: por orden de salida. — ADA
+- [x] En la ruleta, ¿en qué orden se llenan los debates? — Como se hace hoy: primero salen todos los "A favor" y después todos los "En contra". En BP se aplica igual, posición a posición.
 - [ ] En la ruleta, ¿se aparta a los equipos de la misma universidad al sortear un rival, o se sortea sin más, como con la ruleta actual? Supuesto: se apartan si el torneo evita enfrentar a la misma institución. — ADA
 - [ ] El reglamento dice "sistema suizo" sin más detalle: ¿método dentro del grupo de equipos con las mismas victorias (`slide`, `fold` o al azar)? ¿Regla de pull-up? — ADA
 - [ ] ¿Se evita repetir rival? ¿Y enfrentar a dos equipos de la misma universidad? Supuesto: sí a las dos, siempre que se pueda. — ADA
@@ -128,3 +128,4 @@ Miembro del equipo de tab.
 - 2026-12-02 — ajuste al reglamento del III Torneo Nacional: la ronda 1 es un sorteo que puede hacer la herramienta o introducirse a mano (RF-003-02, AC-003-12); los equipos descalificados no entran en el draw. No se fijan los puntos por puesto de BP (RF-003-16).
 - 2026-12-02 — BP: puntos por puesto 3-2-1-0.
 - 2026-12-02 — sorteo en directo de la ronda 1 con ruleta, para compartirlo por videollamada (RF-003-19 a 26, AC-003-13 a 18).
+- 2026-12-02 — la ruleta llena los debates posición a posición: primero todos los "A favor" y después todos los "En contra" (RF-003-20, RF-003-22, AC-003-13, AC-003-15 y AC-003-16).

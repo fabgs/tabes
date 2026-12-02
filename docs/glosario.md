@@ -17,7 +17,7 @@ Vocabulario común para specs, código e interfaz. En el código los identificad
 | Ronda preliminar / fase clasificatoria | `Round(stage=prelim)` | Ronda abierta a todos los equipos; se empareja por sistema suizo. |
 | Ronda eliminatoria / fase eliminatoria | `Round(stage=elim)` | Octavos, cuartos, semifinal, final. Solo equipos clasificados (spec 008). |
 | Draw / emparejamiento | `Debate` + `DebateTeam` | Lista de debates de una ronda: quién contra quién, en qué posición y sala. |
-| Ruleta / sorteo en directo | — | Forma de hacer el sorteo de la ronda 1 a la vista de los equipos: cada tirada saca un equipo y los debates se llenan por orden de salida (spec 003). |
+| Ruleta / sorteo en directo | — | Forma de hacer el sorteo de la ronda 1 a la vista de los equipos: cada tirada saca un equipo; primero salen todos los "A favor" y después todos los "En contra" (spec 003). |
 | Sistema suizo / power pairing | — | Emparejar equipos con puntuación similar ronda a ronda. |
 | Bracket | `Debate.bracket` | Grupo de equipos con los mismos puntos de equipo antes de la ronda. |
 | Pull-up | `DebateTeam.flags.pullup` | Equipo que sube a un bracket superior para completar un debate. |
